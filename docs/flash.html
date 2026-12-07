@@ -1,163 +1,311 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ollee MIP · firmware loader</title>
-<meta name="theme-color" content="#101211">
+<meta name="theme-color" content="#0b0c0c">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--resin:#17191a;--resin2:#222526;--blue:#3a6fd8;--red:#d8453a;--paper:#d6d8cc;--ink:#1a1c19;--gold:#c9a640}
+:root{--blue:#3a6fd8;--red:#d8453a;--yel:#d6be3a;--paper:#d6d8cc;--ink:#1a1c19;--sans:'Chakra Petch',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 50% 0%,#2a2e30 0%,#101211 60%);color:#e8e9e3;font:15px/1.5 'Chakra Petch',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-main{max-width:520px;margin:0 auto;padding:22px 16px 70px}
-.top{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#8d918a}
-.top a{color:#8d918a;text-decoration:none;border-bottom:1px dotted #555}
-/* the watch */
-.case{margin:18px auto 0;background:linear-gradient(160deg,#2b2e30,#151718 55%,#0d0e0e);border-radius:38px;padding:16px;box-shadow:0 30px 60px #0009,inset 0 1px 0 #ffffff18,inset 0 -2px 0 #0008;position:relative}
-.bezel{border-radius:24px;background:#0c0d0d;padding:12px 14px 14px;border:2px solid var(--blue);box-shadow:inset 0 0 0 2px #0c0d0d,inset 0 0 0 3px #3a6fd855}
-.print{display:flex;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;padding:0 4px 8px}
-.print b{color:#e8e9e3;font-size:13px;letter-spacing:.12em}.print span{color:var(--red)}
-.glass{position:relative;border-radius:8px;overflow:hidden;background:var(--paper);box-shadow:inset 0 2px 8px #0006}
+html,body{margin:0;background:#0b0c0c;color:#e8e9e3;font:15px/1.5 var(--sans);-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+#field{position:fixed;inset:0;width:100vw;height:100vh;z-index:0}
+main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:16px 16px 80px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.nav{font:600 11px var(--sans);letter-spacing:.2em;text-transform:uppercase}
+.nav a{color:#9a9e96;text-decoration:none;margin-right:12px}
+.seg{display:flex;background:#1b1d1ecc;border:1px solid #2c2f30;border-radius:999px;padding:3px;backdrop-filter:blur(6px)}
+.seg button{font:600 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#9a9e96;background:none;border:0;border-radius:999px;padding:6px 11px;cursor:pointer}
+.seg button.on{background:#e8e9e3;color:#0b0c0c}
+#title{display:block;width:100%;aspect-ratio:600/124;margin:20px 0 0}
+.sub{font:500 11px var(--mono);letter-spacing:.22em;color:#8d918a;text-transform:uppercase;display:flex;justify-content:space-between;margin:6px 2px 0}
+.sub b{color:var(--red);font-weight:600}
+.stage{perspective:900px;margin:22px 0 0}
+.case{transform-style:preserve-3d;transition:transform .25s cubic-bezier(.2,.8,.2,1.4);background:linear-gradient(160deg,#2d3032,#141617 55%,#0a0b0b);border-radius:38px;padding:15px;box-shadow:0 34px 60px #000c,inset 0 1px 0 #ffffff1c,inset 0 -2px 0 #000a;position:relative}
+.bezel{border-radius:24px;background:#090a0a;padding:11px 13px 12px;border:2px solid var(--blue);box-shadow:inset 0 0 0 3px #090a0a,inset 0 0 0 4px #3a6fd844;transform:translateZ(14px)}
+.print{display:flex;justify-content:space-between;font:700 10px var(--sans);letter-spacing:.22em;text-transform:uppercase;padding:0 3px 8px}
+.print b{color:#e8e9e3;font-size:13px;letter-spacing:.14em}.print span{color:var(--red)}
+.glass{position:relative;border-radius:8px;overflow:hidden;background:var(--paper);box-shadow:inset 0 2px 8px #0007;transform:translateZ(6px)}
 .glass canvas{display:block;width:100%;aspect-ratio:131/71;image-rendering:pixelated}
-.glass:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff3 0%,#fff0 38%,#fff0 70%,#fff1 100%);pointer-events:none}
-.print2{display:flex;justify-content:space-between;font-size:9.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#8d918a;padding:9px 4px 0}
+#glare{position:absolute;inset:-40%;background:radial-gradient(closest-side,#ffffff40,#fff0 70%);pointer-events:none;mix-blend-mode:screen;transition:transform .25s}
+.print2{display:flex;justify-content:space-between;font:600 9.5px var(--sans);letter-spacing:.22em;text-transform:uppercase;color:#8d918a;padding:9px 3px 0}
 .print2 i{font-style:normal;color:var(--blue)}
-.nub{position:absolute;width:9px;height:30px;border-radius:4px;background:linear-gradient(90deg,#3a3d3f,#1b1d1e);right:-7px}
+.nub{position:absolute;width:9px;height:30px;border-radius:4px;background:linear-gradient(90deg,#3a3d3f,#16181a);right:-7px}
 .nub.l{left:-7px;right:auto}
-/* keys */
-.keys{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 2px 0}
-.key{font:700 14px 'Chakra Petch',sans-serif;letter-spacing:.14em;text-transform:uppercase;border:0;border-radius:14px;padding:15px 10px 13px;color:#e8e9e3;background:linear-gradient(#2c3032,#1b1e1f);box-shadow:0 4px 0 #0a0b0b,inset 0 1px 0 #ffffff1c;cursor:pointer;transition:transform .06s,box-shadow .06s}
-.key:active{transform:translateY(3px);box-shadow:0 1px 0 #0a0b0b,inset 0 1px 0 #ffffff1c}
-.key small{display:block;font:600 10px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.16em;color:#8d918a;margin-top:2px}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:26px 2px 0;position:relative}
+.key{position:relative;font:700 14px var(--sans);letter-spacing:.14em;text-transform:uppercase;border:0;border-radius:14px;padding:15px 10px 13px;color:#e8e9e3;background:linear-gradient(#2c3032,#1a1d1e);box-shadow:0 4px 0 #050606,inset 0 1px 0 #ffffff1c;cursor:pointer;transition:transform .06s,box-shadow .06s}
+.key:active{transform:translateY(3px);box-shadow:0 1px 0 #050606,inset 0 1px 0 #ffffff1c}
+.key small{display:block;font:600 10px var(--sans);letter-spacing:.16em;color:#8d918a;margin-top:2px}
 .key.go{grid-column:1/-1;background:linear-gradient(#3a6fd8,#2a55b0);box-shadow:0 4px 0 #173270,inset 0 1px 0 #ffffff40;font-size:17px}
 .key.go small{color:#cfdcff}
-.key.ota{grid-column:1/-1;background:linear-gradient(#d8453a,#ad3128);box-shadow:0 4px 0 #6d1c16,inset 0 1px 0 #ffffff40;animation:pulse 1.4s ease-in-out infinite}
+.key.ota{grid-column:1/-1;background:linear-gradient(#d8453a,#a92f26);box-shadow:0 4px 0 #6d1c16,inset 0 1px 0 #ffffff40}
 .key.ota small{color:#ffd9d4}
-@keyframes pulse{50%{filter:brightness(1.18)}}
-.key:disabled{opacity:.35;cursor:default;animation:none}
-/* receipt */
-.tape{margin:26px 6px 0;background:#f1efe6;color:#2a2b27;border-radius:3px;padding:14px 16px 18px;font:12px/1.55 'JetBrains Mono',ui-monospace,monospace;position:relative;box-shadow:0 10px 24px #0007;transform:rotate(-.6deg)}
+.key:disabled{opacity:.4;cursor:default}
+#fire{position:absolute;left:0;top:-44px;height:52px;width:100%;image-rendering:pixelated;pointer-events:none;opacity:0;transition:opacity .4s;z-index:2}
+#fire.on{opacity:1}
+h2{font:700 11px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:#8d918a;margin:30px 4px 4px}
+.deck{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 8px 26px;margin:0 -8px;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.card{flex:0 0 74%;scroll-snap-align:center;background:#f2f0e8;color:#1a1c19;border-radius:14px;padding:16px 38px 18px 42px;position:relative;box-shadow:0 14px 26px #000a;min-height:172px;font-size:14.5px;transition:transform .35s cubic-bezier(.2,.8,.2,1.5)}
+.card:nth-child(1){transform:rotate(-2.5deg)}.card:nth-child(2){transform:rotate(1.5deg)}.card:nth-child(3){transform:rotate(-1deg)}.card:nth-child(4){transform:rotate(2deg)}
+.card:active{transform:rotate(0) scale(1.03)}
+.card .ix{position:absolute;left:10px;top:10px;font:700 19px/1 var(--sans);text-align:center;width:22px}
+.card .ix i{display:block;font-style:normal;font-size:15px;margin-top:3px}
+.card .ix.b{left:auto;right:10px;top:auto;bottom:10px;transform:rotate(180deg)}
+.card.r .ix{color:#c82e2a}
+.card.joker{background:#1a1c19;color:#e8e9e3;outline:1px solid #333}.card.joker .ix{color:var(--yel)}
+.tape{margin:6px 6px 0;background:#f1efe6;color:#2a2b27;border-radius:3px;padding:14px 16px 18px;font:12px/1.55 var(--mono);position:relative;box-shadow:0 10px 24px #000a;transform:rotate(-.6deg)}
 .tape:before,.tape:after{content:"";position:absolute;left:0;right:0;height:8px;background:radial-gradient(circle at 5px -1px,transparent 5px,#f1efe6 5.5px) 0 0/10px 8px repeat-x}
 .tape:before{top:-7px;transform:rotate(180deg)}.tape:after{bottom:-7px}
-.tape h3{margin:0 0 6px;font:600 11px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.2em;text-align:center;border-bottom:1px dashed #9a9a90;padding-bottom:8px}
-#log{white-space:pre-wrap;min-height:70px;max-height:240px;overflow:auto}
+.tape h3{margin:0 0 6px;font:600 11px var(--mono);letter-spacing:.2em;text-align:center;border-bottom:1px dashed #9a9a90;padding-bottom:8px}
+#log{white-space:pre-wrap;min-height:60px;max-height:240px;overflow:auto}
 #log .e{color:#b3261e}#log .ok{color:#2e7d32;font-weight:600}
-/* notes */
-.notes{margin:30px 4px 0;display:grid;gap:10px}
-.note{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;font-size:14px;color:#c8cac2}
-.note em{font-style:normal;font:700 13px 'Chakra Petch',system-ui,sans-serif;color:#0c0d0d;background:var(--gold);border-radius:8px;text-align:center;padding:4px 0}
-.note.warn em{background:var(--red);color:#fff}
-.note b{color:#fff}
-footer{margin-top:28px;font-size:11px;letter-spacing:.12em;color:#6d716b;text-transform:uppercase;text-align:center}
-footer a{color:#8d918a}
-</style></head><body><main>
-<div class="top"><span>Ollee MIP</span><span><a href="./">Faces</a> · <a href="https://github.com/lorah2262-ops/ollee-mip">Guide</a></span></div>
+footer{margin-top:30px;font:600 10.5px var(--sans);letter-spacing:.14em;color:#6d716b;text-transform:uppercase;text-align:center}
+</style></head><body>
+<canvas id="field"></canvas>
+<main>
+<div class="bar">
+  <div class="nav"><a href="./">Faces</a><a href="https://github.com/lorah2262-ops/ollee-mip">Guide</a></div>
+  <div class="seg" id="seg"><button data-m="dots" class="on">Dots</button><button data-m="lines">Lines</button><button data-m="mesh">Mesh</button></div>
+</div>
+<canvas id="title" width="600" height="124"></canvas>
+<div class="sub"><span>Firmware loader</span><b id="ver">v3.9</b></div>
 
-<div class="case">
+<div class="stage"><div class="case" id="case">
   <div class="nub l" style="top:70px"></div><div class="nub l" style="bottom:70px"></div><div class="nub" style="bottom:70px"></div>
   <div class="bezel">
-    <div class="print"><b>MIP</b><span>Firmware loader</span></div>
-    <div class="glass"><canvas id="lcd" width="131" height="71"></canvas></div>
-    <div class="print2"><span>BLE <i>OTA</i></span><span>0x08007000</span><span id="fwname">v3.9</span></div>
+    <div class="print"><b>MIP</b><span>Bluetooth OTA</span></div>
+    <div class="glass"><canvas id="lcd" width="131" height="71"></canvas><div id="glare"></div></div>
+    <div class="print2"><span>LPM009 <i>8 colour</i></span><span>0x08007000</span><span id="kb">—</span></div>
   </div>
-</div>
+</div></div>
 
 <div class="keys">
+  <canvas id="fire" width="96" height="40"></canvas>
   <button class="key go" id="go">Flash<small>connect · update mode · send</small></button>
-  <button class="key ota" id="go2" hidden>Pick STM_OTA<small>the watch is waiting</small></button>
+  <button class="key ota" id="go2" hidden>Pick STM_OTA<small>the watch is waiting for you</small></button>
   <button class="key" id="time">Set time<small>from this phone</small></button>
   <button class="key" id="pick">Other .bin<small>e.g. official</small></button>
   <input type="file" id="file" accept=".bin" hidden>
 </div>
 
-<div class="tape"><h3>· · · LOG · · ·</h3><div id="log"></div></div>
-
-<div class="notes">
-  <div class="note"><em>01</em><div>On the watch, <b>hold 24HR 3 s</b> (Bluetooth on), or <b>LIGHT + 24HR 3 s</b> if it's stuck: that's update mode.</div></div>
-  <div class="note"><em>02</em><div>Tap <b>Flash</b>, pick <b>Ollee MIP</b>. It restarts into its bootloader; then tap <b>Pick STM_OTA</b>.</div></div>
-  <div class="note"><em>03</em><div>Keep the phone close and the screen on for the 2–4 minutes. Then <b>Set time</b>.</div></div>
-  <div class="note warn"><em>!</em><div>Your watch, your risk. Keep Ollee's <b>official .bin</b> to go back (load it with Other .bin). A cut-off upload is harmless: the watch waits in update mode, just flash again.</div></div>
+<h2>How it goes · swipe</h2>
+<div class="deck">
+  <div class="card"><div class="ix">A<i>♠</i></div><div class="ix b">A<i>♠</i></div>On the watch, <b>hold 24HR 3 s</b> to switch Bluetooth on. Stuck, or no Bluetooth? <b>LIGHT + 24HR 3 s</b> is update mode.</div>
+  <div class="card r"><div class="ix">2<i>♥</i></div><div class="ix b">2<i>♥</i></div>Tap <b>Flash</b>, pick <b>Ollee MIP</b>. The watch drops into its bootloader. Tap <b>Pick STM_OTA</b> and choose it.</div>
+  <div class="card"><div class="ix">3<i>♣</i></div><div class="ix b">3<i>♣</i></div>Wait for the fire. Keep the phone close and the screen on for 2–4 minutes, then <b>Set time</b>.</div>
+  <div class="card joker"><div class="ix">J<i>★</i></div><div class="ix b">J<i>★</i></div>Your watch, your call. Keep Ollee's <b>official .bin</b> to go back (Other .bin). A cut-off upload is harmless: the watch waits in update mode, flash again.</div>
 </div>
+
+<div class="tape"><h3>· · · LOG · · ·</h3><div id="log"></div></div>
 <footer>Chrome on Android · Chrome / Edge on a computer · Bluefy on iPhone</footer>
 </main>
 <script>
 'use strict';
-// ---------------------------------------------------------------- the watch screen (131 x 71, the MIP's own colours)
+const $ = id => document.getElementById(id);
 const PAL = ['#1a1c19', '#2e48b0', '#3c9640', '#40a0aa', '#c82e2a', '#ac3c96', '#d6be3a', '#d6d8cc'];
+const RGB = PAL.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
 const K = 0, BL = 1, GR = 2, RD = 4, YL = 6, WH = 7;
-const cv = document.getElementById('lcd'), g = cv.getContext('2d');
 const F = {'0':[62,81,73,69,62],'1':[0,66,127,64,0],'2':[66,97,81,73,70],'3':[33,65,69,75,49],'4':[24,20,18,127,16],'5':[39,69,69,69,57],'6':[60,74,73,73,48],'7':[1,113,9,5,3],'8':[54,73,73,73,54],'9':[6,73,73,41,30],
 A:[126,17,17,17,126],B:[127,73,73,73,54],C:[62,65,65,65,34],D:[127,65,65,34,28],E:[127,73,73,73,65],F:[127,9,9,9,1],G:[62,65,73,73,122],H:[127,8,8,8,127],I:[0,65,127,65,0],J:[32,64,65,63,1],K:[127,8,20,34,65],L:[127,64,64,64,64],M:[127,2,12,2,127],N:[127,4,8,16,127],O:[62,65,65,65,62],P:[127,9,9,9,6],Q:[62,65,81,33,94],R:[127,9,25,41,70],S:[70,73,73,73,49],T:[1,1,127,1,1],U:[63,64,64,64,63],V:[31,32,64,32,31],W:[63,64,56,64,63],X:[99,20,8,20,99],Y:[7,8,112,8,7],Z:[97,81,73,69,67],
-'%':[35,19,8,100,98],'.':[0,96,96,0,0],'-':[8,8,8,8,8],':':[0,54,54,0,0],' ':[0,0,0,0,0],'!':[0,0,95,0,0],'?':[2,1,81,9,6],'/':[32,16,8,4,2],'_':[64,64,64,64,64],'>':[0,65,34,20,8]};
-const px = (x, y, c) => { g.fillStyle = PAL[c]; g.fillRect(x, y, 1, 1); };
+'%':[35,19,8,100,98],'.':[0,96,96,0,0],'-':[8,8,8,8,8],':':[0,54,54,0,0],' ':[0,0,0,0,0],'!':[0,0,95,0,0],'?':[2,1,81,9,6],'/':[32,16,8,4,2],'_':[64,64,64,64,64]};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ================================================================ the field: dots / lines / mesh, warped by your finger and by the upload
+const fc = $('field'), fx = fc.getContext('2d');
+let W = 0, H = 0, DPR = 1, fieldMode = 'dots';
+const ptr = { x: -999, y: -999, s: 0, down: false };
+const rings = [];
+let aliveUntil = 0;
+function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; fc.width = W * DPR; fc.height = H * DPR; wake(); }
+addEventListener('resize', resize);
+function warp(x, y) {
+  let dx = 0, dy = 0, lit = 0;
+  if (ptr.s > 0.01) {
+    const ax = x - ptr.x, ay = y - ptr.y, d2 = ax * ax + ay * ay, R = 130;
+    if (d2 < R * R * 5) { const d = Math.sqrt(d2) || 1, e = Math.exp(-d2 / (R * R)), f = ptr.s * 36 * e; dx += ax / d * f; dy += ay / d * f; lit = Math.max(lit, ptr.s * e); }
+  }
+  for (const r of rings) {
+    const ax = x - r.x, ay = y - r.y, d = Math.sqrt(ax * ax + ay * ay) || 1, b = (d - r.r) / 24;
+    if (b > -3 && b < 3) { const e = Math.exp(-b * b), f = r.a * 18 * e; dx += ax / d * f; dy += ay / d * f; lit = Math.max(lit, r.a * e); }
+  }
+  return [x + dx, y + dy, lit];
+}
+const tint = l => `rgba(${58 + l * 150 | 0},${111 + l * 60 | 0},216,${(0.28 + l * 0.72).toFixed(2)})`;
+function drawField() {
+  fx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  fx.fillStyle = '#0b0c0c'; fx.fillRect(0, 0, W, H);
+  const S = 18, cols = Math.ceil(W / S) + 2, rows = Math.ceil(H / S) + 2;
+  if (fieldMode === 'dots') {
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const p = warp(i * S - S / 2, j * S - S / 2), r = 1.3 + p[2] * 2;
+      fx.fillStyle = p[2] > 0.04 ? tint(p[2]) : '#2c2f30';
+      fx.fillRect(p[0] - r / 2, p[1] - r / 2, r, r);
+    }
+    return;
+  }
+  fx.lineWidth = 1;
+  const stroke = pts => { let lit = 0; fx.beginPath(); pts.forEach((p, k) => { lit = Math.max(lit, p[2]); k ? fx.lineTo(p[0], p[1]) : fx.moveTo(p[0], p[1]); }); fx.strokeStyle = lit > 0.04 ? tint(lit * 0.8) : '#202324'; fx.stroke(); };
+  for (let j = 0; j < rows; j++) { const pts = []; for (let i = 0; i < cols; i++) pts.push(warp(i * S - S / 2, j * S - S / 2)); stroke(pts); }
+  if (fieldMode === 'mesh') for (let i = 0; i < cols; i++) { const pts = []; for (let j = 0; j < rows; j++) pts.push(warp(i * S - S / 2, j * S - S / 2)); stroke(pts); }
+}
+let last = 0, rafOn = false;
+function wake(ms) { aliveUntil = Math.max(aliveUntil, performance.now() + (ms || 1400)); if (!rafOn) { rafOn = true; requestAnimationFrame(tick); } }
+function tick(t) {
+  const dt = Math.min(50, t - (last || t)); last = t;
+  if (!ptr.down) ptr.s = Math.max(0, ptr.s - dt / 700);
+  for (let k = rings.length - 1; k >= 0; k--) { const r = rings[k]; r.r += dt * 0.42; r.a -= dt / 1500; if (r.a <= 0) rings.splice(k, 1); }
+  drawField(); drawTitle();
+  if (fireOn || fireLeft > 0) fireStep(dt);
+  if (riftT >= 0) riftStep(dt);
+  const more = t < aliveUntil || ptr.s > 0 || rings.length || fireOn || fireLeft > 0 || riftT >= 0 || titleMoving;
+  if (more) requestAnimationFrame(tick); else { rafOn = false; last = 0; }      // nothing moving: no frames at all
+}
+addEventListener('pointermove', e => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.s = Math.min(1, ptr.s + 0.2); tilt(e.clientX, e.clientY); wake(); }, { passive: true });
+addEventListener('pointerdown', e => { ptr.down = true; ptr.x = e.clientX; ptr.y = e.clientY; ptr.s = 1; tilt(e.clientX, e.clientY); wake(); }, { passive: true });
+addEventListener('pointerup', () => { ptr.down = false; wake(); });
+addEventListener('pointercancel', () => { ptr.down = false; wake(); });
+addEventListener('scroll', () => wake(300), { passive: true });
+function ripple(a) { const r = $('case').getBoundingClientRect(); rings.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width * 0.3, a: a || 0.8 }); wake(); }
+$('seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; fieldMode = b.dataset.m; [...$('seg').children].forEach(x => x.classList.toggle('on', x === b)); ripple(0.7); };
+
+// ================================================================ the title: dot-matrix letters that fly in and scatter from your finger
+const tc = $('title'), tx = tc.getContext('2d');
+const TITLE = 'OLLEE MIP', tdots = [];
+let titleMoving = true;
+{
+  let x0 = 0; const cell = 600 / (TITLE.length * 6 - 1);
+  for (const ch of TITLE) { (F[ch] || F[' ']).forEach((col, i) => { for (let r = 0; r < 7; r++) if (col >> r & 1) tdots.push({ hx: (x0 + i) * cell + cell / 2, hy: r * cell + cell / 2 + 6, x: 0, y: 0, vx: 0, vy: 0, red: x0 >= 36 }); }); x0 += 6; }
+  tdots.forEach((d, k) => { d.x = d.hx + Math.sin(k * 1.7) * 400; d.y = d.hy + Math.cos(k * 2.3) * 160; });
+  tdots.cell = cell;
+}
+function drawTitle() {
+  const r = tc.getBoundingClientRect(), sx = tc.width / r.width;
+  const px = (ptr.x - r.left) * sx, py = (ptr.y - r.top) * sx;
+  tx.clearRect(0, 0, tc.width, tc.height);
+  const R = tdots.cell * 0.42; let moving = false;
+  for (const d of tdots) {
+    let ax = (d.hx - d.x) * 0.08, ay = (d.hy - d.y) * 0.08;
+    if (ptr.s > 0.01) { const qx = d.x - px, qy = d.y - py, q2 = qx * qx + qy * qy; if (q2 < 12000) { const q = Math.sqrt(q2) || 1, f = ptr.s * 70 / (q + 18); ax += qx / q * f; ay += qy / q * f; } }
+    d.vx = (d.vx + ax) * 0.8; d.vy = (d.vy + ay) * 0.8; d.x += d.vx; d.y += d.vy;
+    if (Math.abs(d.vx) + Math.abs(d.vy) > 0.05 || Math.abs(d.hx - d.x) > 0.3) moving = true;
+    tx.fillStyle = d.red ? '#d8453a' : '#e8e9e3';
+    tx.beginPath(); tx.arc(d.x, d.y, R, 0, 7); tx.fill();
+  }
+  titleMoving = moving;
+}
+
+// ================================================================ the watch in 3D: tilts with your finger or the phone
+const caseEl = $('case');
+function tilt(x, y) {
+  if (reduce) return;
+  const r = caseEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const ry = Math.max(-1, Math.min(1, (x - cx) / (innerWidth / 2))) * 12, rx = -Math.max(-1, Math.min(1, (y - cy) / (innerHeight / 2))) * 10;
+  caseEl.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+  $('glare').style.transform = `translate(${(-ry * 2.2).toFixed(1)}%, ${(rx * 2.2).toFixed(1)}%)`;
+}
+addEventListener('deviceorientation', e => { if (e.gamma == null || ptr.down) return; tilt(innerWidth / 2 + e.gamma * 12, innerHeight / 2 + (e.beta - 45) * 10); }, { passive: true });
+
+// ================================================================ the LCD (131 x 71 in the MIP's 8 colours), with a rift between screens
+const cv = $('lcd'), g = cv.getContext('2d');
 const box = (x, y, w, h, c) => { g.fillStyle = PAL[c]; g.fillRect(x, y, w, h); };
 function text(x, y, s, c, sc = 1) {
-  for (const ch of String(s).toUpperCase()) {
-    const f = F[ch] || F['?'];
-    f.forEach((col, i) => { for (let r = 0; r < 7; r++) if (col >> r & 1) box(x + i * sc, y + r * sc, sc, sc, c); });
-    x += 6 * sc;
-  }
+  for (const ch of String(s).toUpperCase()) { (F[ch] || F['?']).forEach((col, i) => { for (let r = 0; r < 7; r++) if (col >> r & 1) box(x + i * sc, y + r * sc, sc, sc, c); }); x += 6 * sc; }
   return x;
 }
 const tw = (s, sc = 1) => String(s).length * 6 * sc - sc;
 const ctext = (y, s, c, sc = 1) => text(Math.round((131 - tw(s, sc)) / 2), y, s, c, sc);
 const SEG = [0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F];
-function seg(x, y, w, h, t, d, c) {             // a bevelled 7-segment digit, with faint "off" segments
+function seg(x, y, w, h, t, d, c) {
   const m = d < 0 ? 0 : SEG[d], h2 = h >> 1;
   const S = [[0, x + 1, y, w - 2], [1, x + w - t, y + 1, h2 - 1], [1, x + w - t, y + h2 + 1, h2 - 2], [0, x + 1, y + h - t, w - 2], [1, x, y + h2 + 1, h2 - 2], [1, x, y + 1, h2 - 1], [0, x + 1, y + h2 - (t >> 1), w - 2]];
   S.forEach((s, i) => {
     const on = m >> i & 1;
     for (let k = 0; k < t; k++) {
-      const inn = Math.abs(2 * k - (t - 1)) >> 1;
-      const mid = k === (t >> 1);                 // "off" segments: a faint dotted line down their middle, like a real LCD
-      if (s[0] === 0) { for (let j = s[1] + inn; j < s[1] + s[3] - inn; j++) if (on || (mid && (j & 1) === 0)) px(j, s[2] + k, on ? c : K); }
-      else { for (let j = s[2] + inn; j < s[2] + s[3] - inn; j++) if (on || (mid && (j & 1) === 0)) px(s[1] + k, j, on ? c : K); }
+      const inn = Math.abs(2 * k - (t - 1)) >> 1, mid = k === (t >> 1);
+      if (s[0] === 0) { for (let j = s[1] + inn; j < s[1] + s[3] - inn; j++) if (on || (mid && !(j & 1))) box(j, s[2] + k, 1, 1, on ? c : K); }
+      else { for (let j = s[2] + inn; j < s[2] + s[3] - inn; j++) if (on || (mid && !(j & 1))) box(s[1] + k, j, 1, 1, on ? c : K); }
     }
   });
 }
+function card(x, y, red) { box(x, y, 12, 17, K); box(x + 1, y + 1, 10, 15, WH); box(x + 3, y + 4, 2, 2, red ? RD : K); box(x + 7, y + 11, 2, 2, red ? RD : K); box(x + 5, y + 7, 2, 3, red ? RD : K); }
 let mode = 'idle', pct = 0, msg = '', sub = '', blink = 0, fwKB = 0, ver = '3.9';
-function draw() {
+function scene() {
   box(0, 0, 131, 71, WH);
   const d = new Date(), hh = d.getHours(), mm = d.getMinutes(), ss = d.getSeconds();
   if (mode === 'send') {
     text(3, 3, 'SENDING', K); text(131 - tw(fwKB + 'K') - 3, 3, fwKB + 'K', BL);
     const p = Math.min(99, pct);
-    seg(10, 15, 22, 34, 5, p >= 10 ? Math.floor(p / 10) : -1, K); seg(38, 15, 22, 34, 5, p % 10, K);
-    text(66, 36, '%', K, 2);
-    text(66, 17, pct >= 100 ? 'DONE' : 'V' + ver, pct >= 100 ? GR : BL);
-    for (let i = 0; i < 24; i++) box(4 + i * 5, 57, 4, 8, i < Math.round(pct * 24 / 100) ? (i % 6 === 5 ? RD : K) : WH), box(4 + i * 5, 64, 4, 1, K);
+    seg(8, 15, 22, 34, 5, p >= 10 ? Math.floor(p / 10) : -1, K); seg(35, 15, 22, 34, 5, p % 10, K);
+    text(62, 36, '%', K, 2); text(62, 17, 'V' + ver, BL);
+    for (let k = 0; k < 4; k++) if (p >= k * 25 + 12) card(88 + k * 9, 16 + (k & 1) * 4, k & 1);   // a card dealt every 25%
+    for (let i = 0; i < 24; i++) { box(4 + i * 5, 57, 4, 8, i < Math.round(pct * 24 / 100) ? (i % 6 === 5 ? RD : K) : WH); box(4 + i * 5, 64, 4, 1, K); }
     return;
   }
-  // a watch: the time on top, the job below
   text(3, 3, ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'][d.getDay()], K);
   text(22, 3, mode === 'idle' ? 'FW ' + ver : msg, mode === 'err' ? RD : mode === 'done' ? GR : BL);
-  const h12 = hh;
-  seg(6, 14, 16, 26, 4, Math.floor(h12 / 10) || -1, K); seg(26, 14, 16, 26, 4, h12 % 10, K);
+  seg(6, 14, 16, 26, 4, Math.floor(hh / 10) || -1, K); seg(26, 14, 16, 26, 4, hh % 10, K);
   if (ss & 1 || mode !== 'idle') { box(46, 20, 3, 3, K); box(46, 31, 3, 3, K); }
   seg(53, 14, 16, 26, 4, Math.floor(mm / 10), K); seg(73, 14, 16, 26, 4, mm % 10, K);
   seg(96, 24, 10, 16, 3, Math.floor(ss / 10), K); seg(109, 24, 10, 16, 3, ss % 10, K);
   box(0, 46, 131, 1, K);
   if (mode === 'idle') { ctext(51, fwKB ? 'READY  ' + fwKB + 'K' : 'NO FIRMWARE', fwKB ? K : RD); ctext(61, 'PRESS FLASH', BL); }
   else if (mode === 'wait') { ctext(51, sub + (blink & 1 ? '' : '_'), K); ctext(61, msg === 'UPDATE' ? 'PICK STM_OTA' : '...', RD); }
-  else if (mode === 'done') { ctext(51, 'ALL DONE', GR, 1); ctext(61, sub, K); }
+  else if (mode === 'done') { ctext(51, 'ALL DONE', GR); ctext(61, sub, K); }
   else if (mode === 'err') { ctext(51, sub, RD); ctext(61, 'SEE THE LOG', K); }
-  else { ctext(51, sub, K); }
 }
-setInterval(() => { blink++; draw(); }, 500);
+// the rift: a tear sweeps down the glass; above it the new screen settles, below it the old one slips apart
+let riftT = -1, riftOld = null, riftNew = null;
+function draw(rift) {
+  if (rift && !reduce) { riftOld = g.getImageData(0, 0, 131, 71); scene(); riftNew = g.getImageData(0, 0, 131, 71); riftT = 0; riftStep(0); wake(); return; }
+  if (riftT < 0) scene();
+}
+function riftStep(dt) {
+  riftT += dt / 560;
+  if (riftT >= 1) { riftT = -1; scene(); return; }
+  const out = g.createImageData(131, 71), o = out.data, a = riftOld.data, b = riftNew.data;
+  const edge = Math.floor(riftT * 90) - 10;
+  for (let y = 0; y < 71; y++) {
+    const band = ((y >> 2) * 7919) % 13 - 6, near = Math.abs(y - edge) < 9 ? 2.4 : 1;
+    const above = y < edge, src = above ? b : a;
+    const sh = Math.round(band * near * (above ? (1 - riftT) * 0.8 : 0.6 + riftT * 1.6));
+    for (let x = 0; x < 131; x++) {
+      const sx = Math.min(130, Math.max(0, x - sh)), i = (y * 131 + x) * 4, j = (y * 131 + sx) * 4;
+      o[i] = src[j]; o[i + 1] = src[j + 1]; o[i + 2] = src[j + 2]; o[i + 3] = 255;
+    }
+    if (y === edge || y === edge + 1) for (let x = 0; x < 131; x++) { const i = (y * 131 + x) * 4, c = RGB[[RD, BL, K][(x + y) % 3]]; o[i] = c[0]; o[i + 1] = c[1]; o[i + 2] = c[2]; }
+  }
+  g.putImageData(out, 0, 0);
+}
+setInterval(() => { blink++; if (riftT < 0) scene(); }, 500);
 
-// ---------------------------------------------------------------- Bluetooth
+// ================================================================ the fire (Doom's fire, in the MIP's colours) burns over Flash while it sends
+const fcv = $('fire'), fg = fcv.getContext('2d'), FW = 96, FH = 40, heat = new Uint8Array(FW * FH);
+const FIRE = [null, RGB[K], RGB[RD], RGB[RD], RGB[YL], RGB[YL], RGB[WH]];
+let fireOn = false, fireLeft = 0, fireAcc = 0;
+function fireStep(dt) {
+  fireAcc += dt; if (fireAcc < 45) return; fireAcc = 0;
+  if (!fireOn) fireLeft -= 45;
+  for (let x = 0; x < FW; x++) heat[(FH - 1) * FW + x] = fireOn ? 6 : 0;
+  for (let y = 1; y < FH; y++) for (let x = 0; x < FW; x++) {
+    const v = heat[y * FW + x], r = (Math.random() * 3) | 0;
+    heat[(y - 1) * FW + Math.min(FW - 1, Math.max(0, x - r + 1))] = Math.max(0, v - (r & 1));
+  }
+  const im = fg.createImageData(FW, FH), d = im.data;
+  for (let i = 0; i < FW * FH; i++) { const c = FIRE[heat[i]]; if (c) { d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255; } }
+  fg.putImageData(im, 0, 0);
+  if (!fireOn && fireLeft <= 0) fcv.classList.remove('on');
+}
+function fire(on) { fireOn = on; if (on) { fcv.classList.add('on'); fireLeft = 1; } else fireLeft = 1800; wake(); }
+
+// ================================================================ Bluetooth: ST's STM32WB OTA (FE20) and the watch's UART
 const NUS = '6e400001-b5a3-f393-e0a9-e50e24dcca9e', RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e', TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
 const OTA = '0000fe20-cc7a-482a-984a-7f2ed5b3e58f';
 const FE22 = '0000fe22-8e22-4541-9d4c-21edae82ed19', FE23 = '0000fe23-8e22-4541-9d4c-21edae82ed19', FE24 = '0000fe24-8e22-4541-9d4c-21edae82ed19';
 const UPDATE_MODE = [0x00, 0x06, 0xaa, 0x55, 0x4f, 0x2e, 0x02, 0x21], START = [0x02, 0x00, 0x70, 0x00], FINISH = [0x07, 0x00, 0x70, 0x00], CHUNK = 20;
-const $ = id => document.getElementById(id);
 let img = null, busy = false;
-function log(s, cls) {
-  const t = new Date().toTimeString().slice(0, 8), el = document.createElement('div');
-  el.textContent = t + '  ' + s; if (cls) el.className = cls;
-  $('log').appendChild(el); $('log').scrollTop = 1e9;
-}
+function log(s, cls) { const el = document.createElement('div'); el.textContent = new Date().toTimeString().slice(0, 8) + '  ' + s; if (cls) el.className = cls; $('log').appendChild(el); $('log').scrollTop = 1e9; }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const say = (m, s, md) => { mode = md || 'wait'; msg = m; sub = s; draw(); };
+const say = (m, s, md) => { mode = md || 'wait'; msg = m; sub = s; draw(true); ripple(md === 'err' ? 0.5 : 0.9); };
 function check(b) {
   if (!b || b.length < 0x200) return 'too small to be firmware';
   const v = new DataView(b.buffer, b.byteOffset), sp = v.getUint32(0, true), rs = v.getUint32(4, true);
@@ -169,8 +317,9 @@ function check(b) {
 function setImg(b, name, v) {
   const why = check(b);
   if (why) { log(name + ': not usable, ' + why, 'e'); return; }
-  img = b; fwKB = Math.round(b.length / 1024); ver = v || '?'; $('fwname').textContent = v ? 'v' + v : name.slice(0, 14);
-  log('Loaded ' + name + ' (' + fwKB + ' KB)'); mode = 'idle'; draw();
+  img = b; fwKB = Math.round(b.length / 1024); ver = v || '?';
+  $('kb').textContent = fwKB + ' KB'; $('ver').textContent = v ? 'v' + v : name.slice(0, 16);
+  log('Loaded ' + name + ' (' + fwKB + ' KB)'); mode = 'idle'; draw(true);
 }
 fetch('OlleeMIP.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
   .then(a => setImg(new Uint8Array(a), 'OlleeMIP.bin, the latest', '3.9'))
@@ -180,10 +329,10 @@ $('file').onchange = async () => { const f = $('file').files[0]; if (f) setImg(n
 if (!navigator.bluetooth) { log('No Web Bluetooth in this browser. Use Chrome on Android, Chrome/Edge on a computer, or Bluefy on iPhone.', 'e'); ['go', 'time'].forEach(i => $(i).disabled = true); }
 const pickDevice = () => navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: [NUS, OTA] });
 function fail(e) {
-  if (e && e.name === 'NotFoundError') { log('No device picked.'); mode = 'idle'; draw(); return; }
+  fire(false);
+  if (e && e.name === 'NotFoundError') { log('No device picked.'); mode = 'idle'; draw(true); return; }
   log('Error: ' + (e && e.message || e), 'e'); say('ERROR', 'NOT DONE', 'err');
 }
-
 async function flash() {
   if (busy) return;
   if (!img) { log('Load a firmware first.', 'e'); return; }
@@ -220,51 +369,52 @@ async function upload(dev, gt, ota) {
   await c22.writeValueWithoutResponse(new Uint8Array(START));
   await sleep(100);
   log('Sending ' + img.length + ' bytes…');
-  mode = 'send'; pct = 0; draw();
+  mode = 'send'; pct = 0; draw(true); fire(true);
   const t0 = Date.now();
   let last = -1;
   for (let off = 0; off < img.length; off += CHUNK) {
     const part = img.subarray(off, Math.min(img.length, off + CHUNK));
     for (let tries = 0; ; tries++) {
       if (gone) {
+        fire(false);
         log('The link dropped at ' + Math.round(off * 100 / img.length) + '%. The watch waits in update mode: tap "Pick STM_OTA" to start again.', 'e');
-        say('UPDATE', 'DROPPED  ' + Math.round(off * 100 / img.length) + '%'); $('go2').hidden = false; $('go').hidden = true; return;
+        say('UPDATE', 'DROPPED ' + Math.round(off * 100 / img.length) + '%'); $('go2').hidden = false; $('go').hidden = true; return;
       }
       try { await c24.writeValueWithoutResponse(part); break; }
       catch (e) { if (tries > 30) throw e; await sleep(20); }
     }
     const p = Math.floor((off + part.length) * 100 / img.length);
-    if (p !== last) { last = p; pct = p; if (p % 5 === 0) draw(); if (p % 25 === 0) log(p + '%'); }
+    if (p !== last) { last = p; pct = p; if (riftT < 0) scene(); if (p % 5 === 0) ripple(0.5); if (p % 25 === 0) log(p + '%'); }
   }
-  pct = 100; draw();
+  pct = 100; scene();
   log('Sent in ' + Math.round((Date.now() - t0) / 1000) + ' s. Finishing…');
   await c22.writeValueWithoutResponse(new Uint8Array(FINISH));
   for (let i = 0; i < 300 && !gone; i++) await sleep(200);
+  fire(false);
   $('go2').hidden = true; $('go').hidden = false;
-  if (gone) { log('Done: the watch ' + (confirmed ? 'confirmed and ' : '') + 'restarted into the new firmware. Now: Set time.', 'ok'); say('DONE', 'NOW SET TIME', 'done'); }
+  if (gone) { log('Done: the watch ' + (confirmed ? 'confirmed and ' : '') + 'restarted into the new firmware. Now: Set time.', 'ok'); say('DONE', 'NOW SET TIME', 'done'); setTimeout(() => ripple(1), 250); }
   else { log("Sent, but the watch didn't restart within 60 s. Take the battery out and back in, then flash again.", 'e'); say('ERROR', 'NO RESTART', 'err'); try { gt.disconnect(); } catch (e) { } }
 }
 $('go').onclick = flash;
 $('go2').onclick = flash;
-
 $('time').onclick = async () => {
   try {
     say('PAIR', 'CHOOSE THE WATCH');
     const dev = await pickDevice();
     const gt = await dev.gatt.connect();
     const nus = await gt.getPrimaryService(NUS);
-    const tx = await nus.getCharacteristic(TX), rx = await nus.getCharacteristic(RX);
+    const tx2 = await nus.getCharacteristic(TX), rx = await nus.getCharacteristic(RX);
     let answer = '';
-    await tx.startNotifications();
-    tx.addEventListener('characteristicvaluechanged', e => { answer += new TextDecoder().decode(e.target.value); });
+    await tx2.startNotifications();
+    tx2.addEventListener('characteristicvaluechanged', e => { answer += new TextDecoder().decode(e.target.value); });
     const d = new Date();
     await rx.writeValueWithResponse(new Uint8Array([84, d.getFullYear() - 2000, d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()]));
     for (let i = 0; i < 20 && !answer; i++) await sleep(100);
     if (/OK T/.test(answer)) { log('Time set: ' + d.toLocaleTimeString(), 'ok'); say('TIME', 'TIME SET', 'done'); }
-    else { log('Sent the time (the watch answered: ' + (answer.trim() || 'nothing') + ')'); mode = 'idle'; draw(); }
+    else { log('Sent the time (the watch answered: ' + (answer.trim() || 'nothing') + ')'); mode = 'idle'; draw(true); }
     gt.disconnect();
   } catch (e) { fail(e); }
 };
-draw();
+resize(); scene(); setTimeout(() => ripple(1), 300);
 </script>
 </body></html>
