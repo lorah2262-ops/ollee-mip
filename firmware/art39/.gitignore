@@ -1,0 +1,6 @@
+# made by the scripts (see README.md); only the scenes' list is kept
+out/*
+!out/chess/
+out/chess/*
+!out/chess/scenes.json
+__pycache__/

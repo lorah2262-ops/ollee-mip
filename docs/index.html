@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ollee MIP watch: emulator</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#e9ece6;font:15px/1.4 system-ui,sans-serif;color:#1a1c19}
+.case{position:relative;background:#2a2c2b;border-radius:28px;padding:34px 44px;box-shadow:0 10px 30px #0003}
+canvas{display:block;width:393px;height:213px;image-rendering:pixelated;border-radius:4px;background:#d6d8cc}
+.b{position:absolute;width:22px;height:46px;border-radius:6px;background:#888;border:0;cursor:pointer;color:#fff;font-size:10px}
+.b span{position:absolute;white-space:nowrap;color:#555;font-size:12px;font-weight:600;top:14px}
+#bL{left:-14px;top:30px}#bL span{right:30px}
+#bM{left:-14px;bottom:30px}#bM span{right:30px}
+#bA{right:-14px;bottom:30px}#bA span{left:30px}
+h1{font-size:20px;margin:0}#nm{font-weight:700;letter-spacing:.06em}
+p{max-width:520px;text-align:center;margin:0;color:#555}
+@media(max-width:560px){canvas{width:262px;height:142px}.case{padding:24px 34px}}
+</style></head><body>
+<h1>Ollee MIP watch firmware</h1>
+<div class="case">
+  <canvas id="cv" width="131" height="71"></canvas>
+  <button class="b" id="bL" aria-label="LIGHT"><span>LIGHT</span></button>
+  <button class="b" id="bM" aria-label="MODE"><span>MODE</span></button>
+  <button class="b" id="bA" aria-label="24HR"><span>24HR</span></button>
+</div>
+<div id="nm">…</div>
+<p>This runs the watch's own face code (faces.c built as WebAssembly), so it draws exactly what the watch draws.
+MODE: next face (hold: back) · 24HR: 12/24 h or the face's action · LIGHT: the face's button · swipe the screen for the next face.</p>
+<p><a href="https://github.com/lorah2262-ops/ollee-mip">Source, soldering guide and firmware</a></p>
+<script>
+'use strict';
+const PAL = [[26,28,25],[46,72,176],[60,150,64],[64,160,170],[200,46,42],[172,60,150],[214,190,58],[214,216,204]];
+const $ = id => document.getElementById(id);
+let e = null, h24 = 0, loopT = 0, img = null;
+const td = new TextDecoder();
+function cstr(p) { const m = new Uint8Array(e.memory.buffer); let n = p; while (m[n]) n++; return td.decode(m.subarray(p, n)); }
+const NAMES = ['CASIO','BOLD','TIMELINE','ANALOG','INFO','CARD TIME','TIC MINT','TIC RED','TIC GLOBE','GLYPHS','F-91W','PULSE','STOPWATCH','TIMER','ALARM','GAMES','DATA BANK','VECTOR','CAMCORDER','NIGHT DRIVE','DISC','DESKTOP','OFFLINE','CRT','ATELIER','LUCKY','MOON','NIGHT SKY','BLOOM','STAMP','CHESS'];
+function name() { const id = e.w_face(); return NAMES[id] || ('FACE ' + id); }
+function frame() {
+  clearTimeout(loopT);
+  const d = new Date();
+  e.w_link(0);
+  e.w_tick(d.getHours(), d.getMinutes(), d.getSeconds(), d.getDay(), d.getDate(), d.getMonth(), d.getFullYear(), d.getMilliseconds());
+  while (e.w_event()) { }
+  const ctx = $('cv').getContext('2d'); img = img || ctx.createImageData(131, 71);
+  const f = new Uint8Array(e.memory.buffer, e.w_fb(), 144 * 72), px = img.data;
+  for (let y = 0; y < 71; y++) for (let x = 0; x < 131; x++) {
+    const c = PAL[f[(y + 1) * 144 + x + 2] & 7], i = (y * 131 + x) * 4;
+    px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; px[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  $('nm').textContent = name();
+  loopT = setTimeout(frame, e.w_anim() ? 50 : 1000 - new Date().getMilliseconds() + 5);
+}
+(async () => {
+  const { instance } = await WebAssembly.instantiate(await (await fetch('faces.wasm')).arrayBuffer(), {});
+  e = instance.exports;
+  if (e.w_toolsCheck) e.w_toolsCheck();
+  frame();
+  let t = 0, held = false;
+  $('bM').addEventListener('pointerdown', () => { held = false; t = setTimeout(() => { held = true; e.w_uiBack(); frame(); }, 800); });
+  $('bM').addEventListener('pointerup', () => { clearTimeout(t); if (!held) { e.w_button(1); frame(); } });
+  $('bM').addEventListener('pointerleave', () => clearTimeout(t));
+  $('bA').onclick = () => { if (!e.w_button(2)) { h24 = 1 - h24; e.w_set24(h24); } frame(); };
+  $('bL').onclick = () => { if (e.w_uiLight()) e.w_button(0); else { if (e.w_light) e.w_light(); if (e.w_lightTap) e.w_lightTap(); } frame(); };
+  let x0 = null;
+  $('cv').addEventListener('pointerdown', ev => { x0 = ev.clientX; });
+  $('cv').addEventListener('pointerup', ev => { if (x0 !== null && Math.abs(ev.clientX - x0) > 30) { e.w_button(1); frame(); } x0 = null; });
+})().catch(err => { $('nm').textContent = 'Could not load the emulator: ' + err; });
+</script>
+</body></html>

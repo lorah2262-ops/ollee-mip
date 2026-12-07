@@ -1,0 +1,13 @@
+name: build
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi
+      - run: cd firmware && ./deps.sh && ./build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OlleeMIP
+          path: firmware/ollee_v2.bin

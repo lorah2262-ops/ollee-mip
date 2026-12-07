@@ -1,0 +1,9 @@
+.deps
+build_*/
+*.elf
+*.bin
+__pycache__/
+v2_screens.png
+v30_screens.png
+v38_screens.png
+v39_screens.png
