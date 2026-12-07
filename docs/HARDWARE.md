@@ -9,46 +9,75 @@
 |---|---|
 | Ollee Watch | its board (STM32WB55: the CPU + Bluetooth) is what we reuse |
 | **JDI LPM009M360A** | 0.9" colour memory-in-pixel LCD, 72 × 144, 8 colours (1 bit per R, G, B), SPI, no backlight. Get a spare: the glass is thin, my first one cracked |
-| Casio F-91W case | the screen sits behind the F-91W window; 131 × 71 pixels of it show (the firmware draws into exactly that window) |
-| Thin enamelled wire (~0.1 mm / 38 AWG) or a small FPC breakout | for the 7 connections |
+| Casio F-91W or F-84W case | the screen sits behind the window; 131 × 71 pixels of it show (the firmware draws into exactly that window) |
+| Thin enamelled copper wire (~0.1 mm) | for the connections (7 wires; 5 and 6 can share one) |
 | Kapton tape | to insulate and hold the wires and the screen's flex |
 | CR20xx coin cell | as in the stock watch; the screen runs straight from it |
 
 ## The connections
 
-The firmware drives the screen with plain GPIO (bit-banged SPI, slow enough for the panel). These
-are the 7 wires:
+The LPM009M360A's flex ends in a tail of **8 gold fingers**. Hold it with the gold contacts facing
+you: finger 1 is on the left.
 
-| Screen pin (LPM009M360A) | Goes to | Ollee MCU pin | Notes |
+![The screen's flex tail: 8 fingers](img/screen-flex.jpg)
+
+Each finger goes to a pad on **CN1**, the row of gold pads along the top edge of the Ollee board
+(where the stock display was connected):
+
+| MIP finger | Signal | Solder to | Ollee MCU pin |
 |---|---|---|---|
-| **SCLK** (serial clock) | the pad routed to PB3 | PB3 | |
-| **SI** (serial data in) | the pad routed to PB5 | PB5 | |
-| **SCS** (chip select, active high) | the pad routed to PB4 | PB4 | |
-| **EXTCOMIN** (COM inversion) | the pad routed to PB7 | PB7 | toggled once a second; the firmware also sends the COM bit over SPI, so EXTMODE high or low both work |
-| **DISP** (display on) | **CN1 pad 14**, on its own | PC12 | keep it on its own pad: don't bridge it to a neighbour |
-| **VDD** (and VDDA if your flex has both) | **VBT** (the battery +) | – | alone, straight to the battery rail |
-| **VSS** (and VSSA) | GND | – | |
+| 1 | **SCLK** (serial clock) | CN1 pad 13 | PB3 |
+| 2 | **SI** (serial data in) | CN1 pad 11 | PB5 |
+| 3 | **SCS** (chip select) | CN1 pad 12 | PB4 |
+| 4 | **EXTCOMIN** (COM inversion) | CN1 pad 10 | PB7 |
+| 5 | **DISP** (display on) | **VBT** | – |
+| 6 | **VDD** | **VBT** | – |
+| 7 | NC | nothing | – |
+| 8 | **GND** | GND | – |
 
-Check the screen's pin numbers on the flex against the LPM009M360A datasheet; pin numbering
-differs between flex breakouts. The MCU pins are what the firmware uses
-([main.c](../firmware/main.c), top of the file), so if you're unsure which pad is which, check
-continuity from the pad to the MCU pin with a multimeter.
+![The board: CN1 is the row of pads at the top, VBT and GND are labelled above it](img/board.jpg)
 
-> **Pad numbers wanted.** The Ollee pad for DISP (CN1 pad 14) and VDD (VBT) are confirmed on my
-> watch. For SCLK, SI, SCS and EXTCOMIN, find the pads with a continuity check to PB3, PB5, PB4 and
-> PB7. If you map them, open an issue or a pull request with photos and I'll add them here.
+- **DISP and VDD both go to VBT** (the battery +), so the screen is simply always on. Fingers 5
+  and 6 can share one jumper; that short is intended.
+- **Check which end of CN1 is pad 1** before you solder: with a multimeter, pad 13 has continuity
+  to the STM32's PB3, pad 11 to PB5, pad 12 to PB4, pad 10 to PB7.
+- The firmware drives the screen with plain GPIO (bit-banged SPI, slow enough for the panel) and
+  flips EXTCOMIN once a second; it also sends the COM bit over SPI, so it works whichever COM mode
+  the panel is in.
 
 The buttons stay as they are: MODE (PD0), LIGHT (PD1), ALARM/24HR (PE4), pressed = high. The
 Ollee's LED stays on the board but the firmware never lights it: light can't get through the MIP
 screen.
 
+## How mine looks
+
+Thin enamelled copper wire from each finger to its pad, the wires laid over tape so nothing
+touches the board:
+
+| | |
+|---|---|
+| ![](img/wiring-1.jpg) | ![](img/wiring-2.jpg) |
+| ![](img/wiring-3.jpg) | ![](img/wiring-4.jpg) |
+
+First light, before closing the case:
+
+| | |
+|---|---|
+| ![](img/first-light.jpg) | ![](img/first-light-2.jpg) |
+
 ## Tips
 
-- **Remove the stock display first** and clean the pads. Tin the pads, then tack each wire.
+- **Take the stock display off first** and clean the CN1 pads. Tin the pads, then tack each wire.
 - **Short wires, insulated.** Lay them flat and cover them with Kapton so the case back doesn't
   short them.
-- **Don't press on the glass.** The screen is a thin glass sandwich; support it from below when
-  you close the case. A thin foam pad behind it helps.
+- **Don't press on the glass, and don't bend the flex at the glass.** The screen is a thin glass
+  sandwich. My first one chipped at the corner and its flex tore where it leaves the glass:
+
+  | | |
+  |---|---|
+  | ![](img/cracked-glass.jpg) | ![](img/cracked-flex.jpg) |
+
+  Support it from below when you close the case; a thin foam pad behind it helps.
 - **Test before closing.** Flash the firmware (next page) with the case open: the screen should
   show the Casio face within a second of power-up.
 - **Dim?** MIP screens reflect room light, they don't glow. They look best in daylight or under a

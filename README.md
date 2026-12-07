@@ -1,12 +1,16 @@
 # Ollee MIP: a colour memory-in-pixel screen in the Ollee Watch
 
+| | | |
+|---|---|---|
+| ![In a Casio F-84W case](docs/img/watch-f84w.jpg) | ![In a Casio F-91W case](docs/img/watch-f91w.jpg) | ![The board with the screen wired on](docs/img/wiring-4.jpg) |
+
 ![The 31 built-in faces](docs/faces.png)
 
 **[Try the faces in your browser →](https://lorah2262-ops.github.io/ollee-mip/)** (the watch's own drawing code, built for the web)
 
 This is my mod of the [Ollee Watch](https://www.olleewatch.com/): I took its board out of the stock
 segment LCD setup, soldered on a **JDI LPM009M360A** colour MIP screen (72 × 144, 8 colours, no
-backlight, readable in sunlight), put it back in a Casio F-91W case and wrote new firmware for it
+backlight, readable in sunlight), put it in a Casio F-91W (or F-84W) case and wrote new firmware for it
 from scratch.
 
 People keep asking how, so here's everything: what to solder, how to flash it, and the source.
