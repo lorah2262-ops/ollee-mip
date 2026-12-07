@@ -23,7 +23,7 @@ ST's transport layer for the radio core, and a framebuffer the faces draw into.
 ```
 cd firmware
 ./deps.sh          # once: ST's stm32-mw-wpan and CMSIS at pinned versions, into .deps
-./build.sh         # -> ollee_v2.bin
+./build.sh         # -> ollee_v2.bin (copy it to docs/OlleeMIP.bin for the flash page)
 ./build-wasm.sh    # optional: the faces as WebAssembly for docs/ (needs clang + wasm-ld)
 ```
 

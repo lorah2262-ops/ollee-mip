@@ -6,14 +6,15 @@
 
 ![The 31 built-in faces](docs/faces.png)
 
-**[Try the faces in your browser →](https://lorah2262-ops.github.io/ollee-mip/)** (the watch's own drawing code, built for the web)
+### [▶ Try all the faces in your browser](https://lorah2262-ops.github.io/ollee-mip/) · [⚡ Flash your watch from the browser](https://lorah2262-ops.github.io/ollee-mip/flash.html)
 
-This is my mod of the [Ollee Watch](https://www.olleewatch.com/): I took its board out of the stock
-segment LCD setup, soldered on a **JDI LPM009M360A** colour MIP screen (72 × 144, 8 colours, no
-backlight, readable in sunlight), put it in a Casio F-91W (or F-84W) case and wrote new firmware for it
-from scratch.
+This is my mod of the [Ollee Watch](https://www.olleewatch.com/): I swapped its segment LCD for a
+**JDI LPM009M360A** colour memory-in-pixel screen (72 × 144, 8 colours, readable in sunlight), put it
+in a Casio F-91W / F-84W case and wrote a whole new firmware for it from scratch.
 
-People keep asking how, so here's everything: what to solder, how to flash it, and the source.
+A lot of you asked how I did it, so I'm sharing all of it, free and open: the parts and the exact
+wiring with photos, the firmware and its full source, and a page that flashes it to your watch
+straight from your phone's browser. Build one, make your own faces, and show me what you make!
 
 > ⚠️ **This is a hardware mod at your own risk.** You will open your watch, desolder/solder on a
 > small board and replace the official firmware. It can void your warranty and you can break the
@@ -32,25 +33,27 @@ People keep asking how, so here's everything: what to solder, how to flash it, a
 - **Bluetooth** like the Ollee firmware: hold 24HR 3 s to switch it on, again to switch it off.
   A phone app can set the time and send notifications, music, maps turns, weather, timers, QR
   codes, faces… over a documented protocol ([firmware/README.md](firmware/README.md#the-protocol)).
-- **Updates over Bluetooth** (ST's STM32WB OTA bootloader, which the Ollee already has). No cable.
+- **Updates over Bluetooth**, no cable and no app: the [flash page](https://lorah2262-ops.github.io/ollee-mip/flash.html)
+  sends the firmware from Chrome and sets the time.
 
-My phone app for it (Pulse) is personal and not public yet, so **without an app the watch works
-standalone**: set the time with the buttons, use the faces, stopwatch, timers, alarms and games.
-The protocol is open, so you can write your own app.
+The watch works on its own: faces, stopwatch, timers, alarms and games all run on the watch, and the
+time can be set from the flash page or with the buttons. Notifications, music and the rest need a
+phone app; the Bluetooth protocol is fully documented, so you can build one.
 
 ## Guides
 
 | | |
 |---|---|
 | 🔧 [**Hardware: what to solder**](docs/HARDWARE.md) | Parts, the screen's signals, where they go on the Ollee board, tips |
-| 📲 [**Flashing the firmware**](docs/FLASHING.md) | Getting the watch into update mode and sending the .bin over Bluetooth |
+| 📲 [**Flashing the firmware**](docs/FLASHING.md) | One page in Chrome: update mode, flash, set the time |
 | ⌚ [**Using the watch**](docs/USING.md) | Buttons, faces, setting the time, timers, alarms, games |
 | 💻 [**Firmware: build, test, protocol**](firmware/README.md) | Building from source, the emulator tests, the Bluetooth protocol |
 
 ## Download
 
-Get `OlleeMIP-<version>.bin` from [Releases](https://github.com/lorah2262-ops/ollee-mip/releases). Or build it yourself
-(`firmware/deps.sh` then `firmware/build.sh`, needs `gcc-arm-none-eabi`).
+The [flash page](https://lorah2262-ops.github.io/ollee-mip/flash.html) has the latest built in. The `.bin` is also on
+[Releases](https://github.com/lorah2262-ops/ollee-mip/releases), or build it yourself (`firmware/deps.sh` then
+`firmware/build.sh`, needs `gcc-arm-none-eabi`).
 
 ## Credits
 
