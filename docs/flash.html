@@ -1,52 +1,163 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ollee MIP: flash and set the time</title>
+<title>Ollee MIP · firmware loader</title>
+<meta name="theme-color" content="#101211">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#e9ece6;font:15px/1.5 system-ui,sans-serif;color:#1a1c19}
-main{max-width:560px;margin:0 auto;padding:28px 18px 60px}
-h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:26px 0 8px}
-.card{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 2px 10px #0001;margin:12px 0}
-button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:11px 20px;background:#2e48b0;color:#fff;cursor:pointer;margin:4px 6px 4px 0}
-button.alt{background:#dde3f3;color:#2e48b0}button:disabled{opacity:.45;cursor:default}
-.bar{height:10px;border-radius:5px;background:#dde3f3;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;width:0;background:#3c9640;transition:width .2s}
-#log{font:12px/1.45 ui-monospace,monospace;white-space:pre-wrap;background:#1a1c19;color:#d6d8cc;border-radius:12px;padding:12px;min-height:90px;max-height:260px;overflow:auto}
-.warn{background:#fff6d8;border-radius:12px;padding:10px 14px;font-size:14px}
-small{color:#555}a{color:#2e48b0}
+:root{--resin:#17191a;--resin2:#222526;--blue:#3a6fd8;--red:#d8453a;--paper:#d6d8cc;--ink:#1a1c19;--gold:#c9a640}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 50% 0%,#2a2e30 0%,#101211 60%);color:#e8e9e3;font:15px/1.5 'Chakra Petch',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:520px;margin:0 auto;padding:22px 16px 70px}
+.top{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#8d918a}
+.top a{color:#8d918a;text-decoration:none;border-bottom:1px dotted #555}
+/* the watch */
+.case{margin:18px auto 0;background:linear-gradient(160deg,#2b2e30,#151718 55%,#0d0e0e);border-radius:38px;padding:16px;box-shadow:0 30px 60px #0009,inset 0 1px 0 #ffffff18,inset 0 -2px 0 #0008;position:relative}
+.bezel{border-radius:24px;background:#0c0d0d;padding:12px 14px 14px;border:2px solid var(--blue);box-shadow:inset 0 0 0 2px #0c0d0d,inset 0 0 0 3px #3a6fd855}
+.print{display:flex;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;padding:0 4px 8px}
+.print b{color:#e8e9e3;font-size:13px;letter-spacing:.12em}.print span{color:var(--red)}
+.glass{position:relative;border-radius:8px;overflow:hidden;background:var(--paper);box-shadow:inset 0 2px 8px #0006}
+.glass canvas{display:block;width:100%;aspect-ratio:131/71;image-rendering:pixelated}
+.glass:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff3 0%,#fff0 38%,#fff0 70%,#fff1 100%);pointer-events:none}
+.print2{display:flex;justify-content:space-between;font-size:9.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#8d918a;padding:9px 4px 0}
+.print2 i{font-style:normal;color:var(--blue)}
+.nub{position:absolute;width:9px;height:30px;border-radius:4px;background:linear-gradient(90deg,#3a3d3f,#1b1d1e);right:-7px}
+.nub.l{left:-7px;right:auto}
+/* keys */
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 2px 0}
+.key{font:700 14px 'Chakra Petch',sans-serif;letter-spacing:.14em;text-transform:uppercase;border:0;border-radius:14px;padding:15px 10px 13px;color:#e8e9e3;background:linear-gradient(#2c3032,#1b1e1f);box-shadow:0 4px 0 #0a0b0b,inset 0 1px 0 #ffffff1c;cursor:pointer;transition:transform .06s,box-shadow .06s}
+.key:active{transform:translateY(3px);box-shadow:0 1px 0 #0a0b0b,inset 0 1px 0 #ffffff1c}
+.key small{display:block;font:600 10px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.16em;color:#8d918a;margin-top:2px}
+.key.go{grid-column:1/-1;background:linear-gradient(#3a6fd8,#2a55b0);box-shadow:0 4px 0 #173270,inset 0 1px 0 #ffffff40;font-size:17px}
+.key.go small{color:#cfdcff}
+.key.ota{grid-column:1/-1;background:linear-gradient(#d8453a,#ad3128);box-shadow:0 4px 0 #6d1c16,inset 0 1px 0 #ffffff40;animation:pulse 1.4s ease-in-out infinite}
+.key.ota small{color:#ffd9d4}
+@keyframes pulse{50%{filter:brightness(1.18)}}
+.key:disabled{opacity:.35;cursor:default;animation:none}
+/* receipt */
+.tape{margin:26px 6px 0;background:#f1efe6;color:#2a2b27;border-radius:3px;padding:14px 16px 18px;font:12px/1.55 'JetBrains Mono',ui-monospace,monospace;position:relative;box-shadow:0 10px 24px #0007;transform:rotate(-.6deg)}
+.tape:before,.tape:after{content:"";position:absolute;left:0;right:0;height:8px;background:radial-gradient(circle at 5px -1px,transparent 5px,#f1efe6 5.5px) 0 0/10px 8px repeat-x}
+.tape:before{top:-7px;transform:rotate(180deg)}.tape:after{bottom:-7px}
+.tape h3{margin:0 0 6px;font:600 11px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.2em;text-align:center;border-bottom:1px dashed #9a9a90;padding-bottom:8px}
+#log{white-space:pre-wrap;min-height:70px;max-height:240px;overflow:auto}
+#log .e{color:#b3261e}#log .ok{color:#2e7d32;font-weight:600}
+/* notes */
+.notes{margin:30px 4px 0;display:grid;gap:10px}
+.note{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;font-size:14px;color:#c8cac2}
+.note em{font-style:normal;font:700 13px 'Chakra Petch',system-ui,sans-serif;color:#0c0d0d;background:var(--gold);border-radius:8px;text-align:center;padding:4px 0}
+.note.warn em{background:var(--red);color:#fff}
+.note b{color:#fff}
+footer{margin-top:28px;font-size:11px;letter-spacing:.12em;color:#6d716b;text-transform:uppercase;text-align:center}
+footer a{color:#8d918a}
 </style></head><body><main>
-<h1>Flash the watch</h1>
-<p><small>Over Bluetooth, from this page. Needs <b>Chrome on Android</b> (or Chrome/Edge on a computer with Bluetooth). iPhone: use the Bluefy browser. <a href="./">← faces emulator</a> · <a href="https://github.com/lorah2262-ops/ollee-mip">guide</a></small></p>
-<div class="warn">At your own risk. Keep Ollee's official firmware so you can go back (pick it with "Use another .bin" below). An interrupted upload is safe: the watch stays in update mode, just start again.</div>
+<div class="top"><span>Ollee MIP</span><span><a href="./">Faces</a> · <a href="https://github.com/lorah2262-ops/ollee-mip">Guide</a></span></div>
 
-<div class="card">
-  <b>Firmware</b>: <span id="fw">loading…</span><br>
-  <button class="alt" id="pick">Use another .bin</button><input type="file" id="file" accept=".bin" hidden>
+<div class="case">
+  <div class="nub l" style="top:70px"></div><div class="nub l" style="bottom:70px"></div><div class="nub" style="bottom:70px"></div>
+  <div class="bezel">
+    <div class="print"><b>MIP</b><span>Firmware loader</span></div>
+    <div class="glass"><canvas id="lcd" width="131" height="71"></canvas></div>
+    <div class="print2"><span>BLE <i>OTA</i></span><span>0x08007000</span><span id="fwname">v3.9</span></div>
+  </div>
 </div>
 
-<div class="card">
-  <b>1.</b> On the watch, switch Bluetooth on (hold <b>24HR 3 s</b>), or hold <b>LIGHT + 24HR 3 s</b> for update mode.<br>
-  <b>2.</b> Tap Connect and pick the watch (<b>Ollee MIP</b>, or <b>STM_OTA</b> if it's already in update mode).<br>
-  <button id="go">Connect and flash</button>
-  <p id="again" hidden><b>3.</b> The watch restarted into update mode. Tap again and pick <b>STM_OTA</b>:<br><button id="go2">Connect to STM_OTA</button></p>
-  <div class="bar"><i id="pct"></i></div>
-  <div id="log"></div>
+<div class="keys">
+  <button class="key go" id="go">Flash<small>connect · update mode · send</small></button>
+  <button class="key ota" id="go2" hidden>Pick STM_OTA<small>the watch is waiting</small></button>
+  <button class="key" id="time">Set time<small>from this phone</small></button>
+  <button class="key" id="pick">Other .bin<small>e.g. official</small></button>
+  <input type="file" id="file" accept=".bin" hidden>
 </div>
 
-<h2>Set the time</h2>
-<div class="card">
-  With the watch's Bluetooth on: <button class="alt" id="time">Send this phone's time</button>
+<div class="tape"><h3>· · · LOG · · ·</h3><div id="log"></div></div>
+
+<div class="notes">
+  <div class="note"><em>01</em><div>On the watch, <b>hold 24HR 3 s</b> (Bluetooth on), or <b>LIGHT + 24HR 3 s</b> if it's stuck: that's update mode.</div></div>
+  <div class="note"><em>02</em><div>Tap <b>Flash</b>, pick <b>Ollee MIP</b>. It restarts into its bootloader; then tap <b>Pick STM_OTA</b>.</div></div>
+  <div class="note"><em>03</em><div>Keep the phone close and the screen on for the 2–4 minutes. Then <b>Set time</b>.</div></div>
+  <div class="note warn"><em>!</em><div>Your watch, your risk. Keep Ollee's <b>official .bin</b> to go back (load it with Other .bin). A cut-off upload is harmless: the watch waits in update mode, just flash again.</div></div>
 </div>
-<p><small>The update protocol: ST's STM32WB BLE OTA (service FE20; FE22 = base address, FE24 = data, FE23 = done). Details in <a href="https://github.com/lorah2262-ops/ollee-mip/blob/main/docs/FLASHING.md">FLASHING.md</a>.</small></p>
+<footer>Chrome on Android · Chrome / Edge on a computer · Bluefy on iPhone</footer>
 </main>
 <script>
 'use strict';
+// ---------------------------------------------------------------- the watch screen (131 x 71, the MIP's own colours)
+const PAL = ['#1a1c19', '#2e48b0', '#3c9640', '#40a0aa', '#c82e2a', '#ac3c96', '#d6be3a', '#d6d8cc'];
+const K = 0, BL = 1, GR = 2, RD = 4, YL = 6, WH = 7;
+const cv = document.getElementById('lcd'), g = cv.getContext('2d');
+const F = {'0':[62,81,73,69,62],'1':[0,66,127,64,0],'2':[66,97,81,73,70],'3':[33,65,69,75,49],'4':[24,20,18,127,16],'5':[39,69,69,69,57],'6':[60,74,73,73,48],'7':[1,113,9,5,3],'8':[54,73,73,73,54],'9':[6,73,73,41,30],
+A:[126,17,17,17,126],B:[127,73,73,73,54],C:[62,65,65,65,34],D:[127,65,65,34,28],E:[127,73,73,73,65],F:[127,9,9,9,1],G:[62,65,73,73,122],H:[127,8,8,8,127],I:[0,65,127,65,0],J:[32,64,65,63,1],K:[127,8,20,34,65],L:[127,64,64,64,64],M:[127,2,12,2,127],N:[127,4,8,16,127],O:[62,65,65,65,62],P:[127,9,9,9,6],Q:[62,65,81,33,94],R:[127,9,25,41,70],S:[70,73,73,73,49],T:[1,1,127,1,1],U:[63,64,64,64,63],V:[31,32,64,32,31],W:[63,64,56,64,63],X:[99,20,8,20,99],Y:[7,8,112,8,7],Z:[97,81,73,69,67],
+'%':[35,19,8,100,98],'.':[0,96,96,0,0],'-':[8,8,8,8,8],':':[0,54,54,0,0],' ':[0,0,0,0,0],'!':[0,0,95,0,0],'?':[2,1,81,9,6],'/':[32,16,8,4,2],'_':[64,64,64,64,64],'>':[0,65,34,20,8]};
+const px = (x, y, c) => { g.fillStyle = PAL[c]; g.fillRect(x, y, 1, 1); };
+const box = (x, y, w, h, c) => { g.fillStyle = PAL[c]; g.fillRect(x, y, w, h); };
+function text(x, y, s, c, sc = 1) {
+  for (const ch of String(s).toUpperCase()) {
+    const f = F[ch] || F['?'];
+    f.forEach((col, i) => { for (let r = 0; r < 7; r++) if (col >> r & 1) box(x + i * sc, y + r * sc, sc, sc, c); });
+    x += 6 * sc;
+  }
+  return x;
+}
+const tw = (s, sc = 1) => String(s).length * 6 * sc - sc;
+const ctext = (y, s, c, sc = 1) => text(Math.round((131 - tw(s, sc)) / 2), y, s, c, sc);
+const SEG = [0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F];
+function seg(x, y, w, h, t, d, c) {             // a bevelled 7-segment digit, with faint "off" segments
+  const m = d < 0 ? 0 : SEG[d], h2 = h >> 1;
+  const S = [[0, x + 1, y, w - 2], [1, x + w - t, y + 1, h2 - 1], [1, x + w - t, y + h2 + 1, h2 - 2], [0, x + 1, y + h - t, w - 2], [1, x, y + h2 + 1, h2 - 2], [1, x, y + 1, h2 - 1], [0, x + 1, y + h2 - (t >> 1), w - 2]];
+  S.forEach((s, i) => {
+    const on = m >> i & 1;
+    for (let k = 0; k < t; k++) {
+      const inn = Math.abs(2 * k - (t - 1)) >> 1;
+      const mid = k === (t >> 1);                 // "off" segments: a faint dotted line down their middle, like a real LCD
+      if (s[0] === 0) { for (let j = s[1] + inn; j < s[1] + s[3] - inn; j++) if (on || (mid && (j & 1) === 0)) px(j, s[2] + k, on ? c : K); }
+      else { for (let j = s[2] + inn; j < s[2] + s[3] - inn; j++) if (on || (mid && (j & 1) === 0)) px(s[1] + k, j, on ? c : K); }
+    }
+  });
+}
+let mode = 'idle', pct = 0, msg = '', sub = '', blink = 0, fwKB = 0, ver = '3.9';
+function draw() {
+  box(0, 0, 131, 71, WH);
+  const d = new Date(), hh = d.getHours(), mm = d.getMinutes(), ss = d.getSeconds();
+  if (mode === 'send') {
+    text(3, 3, 'SENDING', K); text(131 - tw(fwKB + 'K') - 3, 3, fwKB + 'K', BL);
+    const p = Math.min(99, pct);
+    seg(10, 15, 22, 34, 5, p >= 10 ? Math.floor(p / 10) : -1, K); seg(38, 15, 22, 34, 5, p % 10, K);
+    text(66, 36, '%', K, 2);
+    text(66, 17, pct >= 100 ? 'DONE' : 'V' + ver, pct >= 100 ? GR : BL);
+    for (let i = 0; i < 24; i++) box(4 + i * 5, 57, 4, 8, i < Math.round(pct * 24 / 100) ? (i % 6 === 5 ? RD : K) : WH), box(4 + i * 5, 64, 4, 1, K);
+    return;
+  }
+  // a watch: the time on top, the job below
+  text(3, 3, ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'][d.getDay()], K);
+  text(22, 3, mode === 'idle' ? 'FW ' + ver : msg, mode === 'err' ? RD : mode === 'done' ? GR : BL);
+  const h12 = hh;
+  seg(6, 14, 16, 26, 4, Math.floor(h12 / 10) || -1, K); seg(26, 14, 16, 26, 4, h12 % 10, K);
+  if (ss & 1 || mode !== 'idle') { box(46, 20, 3, 3, K); box(46, 31, 3, 3, K); }
+  seg(53, 14, 16, 26, 4, Math.floor(mm / 10), K); seg(73, 14, 16, 26, 4, mm % 10, K);
+  seg(96, 24, 10, 16, 3, Math.floor(ss / 10), K); seg(109, 24, 10, 16, 3, ss % 10, K);
+  box(0, 46, 131, 1, K);
+  if (mode === 'idle') { ctext(51, fwKB ? 'READY  ' + fwKB + 'K' : 'NO FIRMWARE', fwKB ? K : RD); ctext(61, 'PRESS FLASH', BL); }
+  else if (mode === 'wait') { ctext(51, sub + (blink & 1 ? '' : '_'), K); ctext(61, msg === 'UPDATE' ? 'PICK STM_OTA' : '...', RD); }
+  else if (mode === 'done') { ctext(51, 'ALL DONE', GR, 1); ctext(61, sub, K); }
+  else if (mode === 'err') { ctext(51, sub, RD); ctext(61, 'SEE THE LOG', K); }
+  else { ctext(51, sub, K); }
+}
+setInterval(() => { blink++; draw(); }, 500);
+
+// ---------------------------------------------------------------- Bluetooth
 const NUS = '6e400001-b5a3-f393-e0a9-e50e24dcca9e', RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e', TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
 const OTA = '0000fe20-cc7a-482a-984a-7f2ed5b3e58f';
 const FE22 = '0000fe22-8e22-4541-9d4c-21edae82ed19', FE23 = '0000fe23-8e22-4541-9d4c-21edae82ed19', FE24 = '0000fe24-8e22-4541-9d4c-21edae82ed19';
 const UPDATE_MODE = [0x00, 0x06, 0xaa, 0x55, 0x4f, 0x2e, 0x02, 0x21], START = [0x02, 0x00, 0x70, 0x00], FINISH = [0x07, 0x00, 0x70, 0x00], CHUNK = 20;
 const $ = id => document.getElementById(id);
 let img = null, busy = false;
-const log = s => { $('log').textContent += s + '\n'; $('log').scrollTop = 1e9; };
+function log(s, cls) {
+  const t = new Date().toTimeString().slice(0, 8), el = document.createElement('div');
+  el.textContent = t + '  ' + s; if (cls) el.className = cls;
+  $('log').appendChild(el); $('log').scrollTop = 1e9;
+}
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const say = (m, s, md) => { mode = md || 'wait'; msg = m; sub = s; draw(); };
 function check(b) {
   if (!b || b.length < 0x200) return 'too small to be firmware';
   const v = new DataView(b.buffer, b.byteOffset), sp = v.getUint32(0, true), rs = v.getUint32(4, true);
@@ -55,88 +166,93 @@ function check(b) {
   if (b.length > 400 * 1024) return 'bigger than the app area (400 KB)';
   return null;
 }
-function setImg(b, name) {
+function setImg(b, name, v) {
   const why = check(b);
-  if (why) { $('fw').textContent = name + ': not usable (' + why + ')'; img = null; return; }
-  img = b; $('fw').textContent = name + ' (' + Math.round(b.length / 1024) + ' KB)';
+  if (why) { log(name + ': not usable, ' + why, 'e'); return; }
+  img = b; fwKB = Math.round(b.length / 1024); ver = v || '?'; $('fwname').textContent = v ? 'v' + v : name.slice(0, 14);
+  log('Loaded ' + name + ' (' + fwKB + ' KB)'); mode = 'idle'; draw();
 }
 fetch('OlleeMIP.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
-  .then(a => setImg(new Uint8Array(a), 'OlleeMIP.bin, the latest from this repo'))
-  .catch(() => { $('fw').textContent = 'not found here: pick a .bin'; });
+  .then(a => setImg(new Uint8Array(a), 'OlleeMIP.bin, the latest', '3.9'))
+  .catch(() => log('No built-in firmware here: load a .bin', 'e'));
 $('pick').onclick = () => $('file').click();
-$('file').onchange = async () => { const f = $('file').files[0]; if (f) setImg(new Uint8Array(await f.arrayBuffer()), f.name); };
-if (!navigator.bluetooth) { log('This browser has no Web Bluetooth. Use Chrome on Android, or Chrome/Edge on a computer.'); ['go', 'time'].forEach(i => $(i).disabled = true); }
-
-async function pickDevice() {
-  return navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: [NUS, OTA] });
+$('file').onchange = async () => { const f = $('file').files[0]; if (f) setImg(new Uint8Array(await f.arrayBuffer()), f.name, ''); };
+if (!navigator.bluetooth) { log('No Web Bluetooth in this browser. Use Chrome on Android, Chrome/Edge on a computer, or Bluefy on iPhone.', 'e'); ['go', 'time'].forEach(i => $(i).disabled = true); }
+const pickDevice = () => navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: [NUS, OTA] });
+function fail(e) {
+  if (e && e.name === 'NotFoundError') { log('No device picked.'); mode = 'idle'; draw(); return; }
+  log('Error: ' + (e && e.message || e), 'e'); say('ERROR', 'NOT DONE', 'err');
 }
+
 async function flash() {
   if (busy) return;
-  if (!img) { log('No firmware chosen.'); return; }
+  if (!img) { log('Load a firmware first.', 'e'); return; }
   busy = true; $('go').disabled = $('go2').disabled = true;
   try {
+    say('PAIR', 'CHOOSE THE WATCH');
     const dev = await pickDevice();
+    say('LINK', 'CONNECTING');
     log('Connecting to ' + (dev.name || 'the watch') + '…');
-    const g = await dev.gatt.connect();
+    const gt = await dev.gatt.connect();
     let ota = null;
-    try { ota = await g.getPrimaryService(OTA); } catch (e) { }
+    try { ota = await gt.getPrimaryService(OTA); } catch (e) { }
     if (!ota) {
-      const nus = await g.getPrimaryService(NUS).catch(() => null);
-      if (!nus) { log('This device has neither the watch UART nor the update service. Pick "Ollee MIP" or "STM_OTA".'); g.disconnect(); return; }
+      const nus = await gt.getPrimaryService(NUS).catch(() => null);
+      if (!nus) { log('That device is neither the watch nor its bootloader. Pick "Ollee MIP" or "STM_OTA".', 'e'); gt.disconnect(); say('ERROR', 'WRONG DEVICE', 'err'); return; }
       log('Asking the watch for update mode…');
       const rx = await nus.getCharacteristic(RX);
       await rx.writeValueWithResponse(new Uint8Array(UPDATE_MODE)).catch(() => { });
-      await sleep(300); try { g.disconnect(); } catch (e) { }
-      log('The watch is restarting into update mode (STM_OTA).');
-      $('again').hidden = false;
+      await sleep(300); try { gt.disconnect(); } catch (e) { }
+      log('The watch is restarting into its bootloader. Tap "Pick STM_OTA".', 'ok');
+      say('UPDATE', 'UPDATE MODE');
+      $('go2').hidden = false; $('go').hidden = true;
       return;
     }
-    await upload(dev, g, ota);
-  } catch (e) {
-    log(e.name === 'NotFoundError' ? 'No device picked.' : 'Error: ' + (e.message || e));
-  } finally { busy = false; $('go').disabled = $('go2').disabled = false; }
+    await upload(dev, gt, ota);
+  } catch (e) { fail(e); }
+  finally { busy = false; $('go').disabled = $('go2').disabled = false; }
 }
-async function upload(dev, g, ota) {
-  let done = false, gone = false;
+async function upload(dev, gt, ota) {
+  let confirmed = false, gone = false;
   dev.addEventListener('gattserverdisconnected', () => { gone = true; }, { once: true });
   const c22 = await ota.getCharacteristic(FE22), c23 = await ota.getCharacteristic(FE23), c24 = await ota.getCharacteristic(FE24);
-  try { await c23.startNotifications(); c23.addEventListener('characteristicvaluechanged', () => { done = true; }); } catch (e) { log('(no confirmation channel: going on)'); }
-  log('Base address…');
+  try { await c23.startNotifications(); c23.addEventListener('characteristicvaluechanged', () => { confirmed = true; }); } catch (e) { log('(no confirmation channel, going on)'); }
   await c22.writeValueWithoutResponse(new Uint8Array(START));
   await sleep(100);
   log('Sending ' + img.length + ' bytes…');
+  mode = 'send'; pct = 0; draw();
   const t0 = Date.now();
   let last = -1;
   for (let off = 0; off < img.length; off += CHUNK) {
     const part = img.subarray(off, Math.min(img.length, off + CHUNK));
     for (let tries = 0; ; tries++) {
-      if (gone) { log('The link dropped at ' + off + ' / ' + img.length + '. The watch stays in update mode: tap Connect and pick STM_OTA to start again.'); $('again').hidden = false; return; }
+      if (gone) {
+        log('The link dropped at ' + Math.round(off * 100 / img.length) + '%. The watch waits in update mode: tap "Pick STM_OTA" to start again.', 'e');
+        say('UPDATE', 'DROPPED  ' + Math.round(off * 100 / img.length) + '%'); $('go2').hidden = false; $('go').hidden = true; return;
+      }
       try { await c24.writeValueWithoutResponse(part); break; }
       catch (e) { if (tries > 30) throw e; await sleep(20); }
     }
     const p = Math.floor((off + part.length) * 100 / img.length);
-    if (p !== last) { last = p; $('pct').style.width = p + '%'; if (p % 10 === 0) log('   ' + p + '%'); }
+    if (p !== last) { last = p; pct = p; if (p % 5 === 0) draw(); if (p % 25 === 0) log(p + '%'); }
   }
+  pct = 100; draw();
   log('Sent in ' + Math.round((Date.now() - t0) / 1000) + ' s. Finishing…');
   await c22.writeValueWithoutResponse(new Uint8Array(FINISH));
   for (let i = 0; i < 300 && !gone; i++) await sleep(200);
-  if (gone) {
-    log('DONE: the watch ' + (done ? 'confirmed and ' : '') + 'restarted into the new firmware.');
-    log('Set the time below (or hold MODE 3 s on the watch).');
-    $('again').hidden = true;
-  } else {
-    log("Sent, but the watch didn't restart within 60 s. Take the battery out and back in, then try again.");
-    try { g.disconnect(); } catch (e) { }
-  }
+  $('go2').hidden = true; $('go').hidden = false;
+  if (gone) { log('Done: the watch ' + (confirmed ? 'confirmed and ' : '') + 'restarted into the new firmware. Now: Set time.', 'ok'); say('DONE', 'NOW SET TIME', 'done'); }
+  else { log("Sent, but the watch didn't restart within 60 s. Take the battery out and back in, then flash again.", 'e'); say('ERROR', 'NO RESTART', 'err'); try { gt.disconnect(); } catch (e) { } }
 }
 $('go').onclick = flash;
 $('go2').onclick = flash;
 
 $('time').onclick = async () => {
   try {
+    say('PAIR', 'CHOOSE THE WATCH');
     const dev = await pickDevice();
-    const g = await dev.gatt.connect();
-    const nus = await g.getPrimaryService(NUS);
+    const gt = await dev.gatt.connect();
+    const nus = await gt.getPrimaryService(NUS);
     const tx = await nus.getCharacteristic(TX), rx = await nus.getCharacteristic(RX);
     let answer = '';
     await tx.startNotifications();
@@ -144,9 +260,11 @@ $('time').onclick = async () => {
     const d = new Date();
     await rx.writeValueWithResponse(new Uint8Array([84, d.getFullYear() - 2000, d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()]));
     for (let i = 0; i < 20 && !answer; i++) await sleep(100);
-    log(/OK T/.test(answer) ? 'Time set: ' + d.toLocaleTimeString() : 'Sent the time (answer: ' + (answer.trim() || 'none') + ')');
-    g.disconnect();
-  } catch (e) { log(e.name === 'NotFoundError' ? 'No device picked.' : 'Error: ' + (e.message || e)); }
+    if (/OK T/.test(answer)) { log('Time set: ' + d.toLocaleTimeString(), 'ok'); say('TIME', 'TIME SET', 'done'); }
+    else { log('Sent the time (the watch answered: ' + (answer.trim() || 'nothing') + ')'); mode = 'idle'; draw(); }
+    gt.disconnect();
+  } catch (e) { fail(e); }
 };
+draw();
 </script>
 </body></html>
