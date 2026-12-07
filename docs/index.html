@@ -1,59 +1,211 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ollee MIP watch: emulator</title>
+<title>Ollee MIP · try the faces</title>
+<meta name="theme-color" content="#0b0c0c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#e9ece6;font:15px/1.4 system-ui,sans-serif;color:#1a1c19}
-.case{position:relative;background:#2a2c2b;border-radius:28px;padding:34px 44px;box-shadow:0 10px 30px #0003}
-canvas{display:block;width:393px;height:213px;image-rendering:pixelated;border-radius:4px;background:#d6d8cc}
-.b{position:absolute;width:22px;height:46px;border-radius:6px;background:#888;border:0;cursor:pointer;color:#fff;font-size:10px}
-.b span{position:absolute;white-space:nowrap;color:#555;font-size:12px;font-weight:600;top:14px}
-#bL{left:-14px;top:30px}#bL span{right:30px}
-#bM{left:-14px;bottom:30px}#bM span{right:30px}
-#bA{right:-14px;bottom:30px}#bA span{left:30px}
-h1{font-size:20px;margin:0}#nm{font-weight:700;letter-spacing:.06em}
-p{max-width:520px;text-align:center;margin:0;color:#555}
-@media(max-width:560px){canvas{width:262px;height:142px}.case{padding:24px 34px}}
+:root{--blue:#3a78d8;--red:#d8453a;--green:#4fb36a;--yel:#d6be3a;--sans:'Chakra Petch',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0b0c0c;color:#e8e9e3;font:15px/1.5 var(--sans);-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+#field{position:fixed;inset:0;width:100vw;height:100vh;z-index:0}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 14px 70px}
+.bar{display:flex;justify-content:space-between;align-items:center;font:600 11px var(--sans);letter-spacing:.2em;text-transform:uppercase}
+.bar a{color:#9a9e96;text-decoration:none}
+.bar a.cta{color:#0b0c0c;background:#e8e9e3;border-radius:999px;padding:7px 13px}
+#title{display:block;width:100%;aspect-ratio:600/124;margin:18px 0 2px}
+.sub{font:500 11px var(--mono);letter-spacing:.2em;color:#8d918a;text-transform:uppercase;display:flex;justify-content:space-between;margin:0 2px}
+.sub b{color:var(--red);font-weight:600}
+/* ---------------- the watch: an F-84W-style resin case on its strap */
+.stage{perspective:1000px;margin:6px 0 0;display:flex;justify-content:center}
+.watch{position:relative;width:min(100%,400px);transform-style:preserve-3d;transition:transform .3s cubic-bezier(.2,.8,.2,1.3)}
+.strap{margin:0 auto;width:52%;height:92px;background:repeating-linear-gradient(180deg,#141617 0 9px,#0e1011 9px 11px);box-shadow:inset 6px 0 10px #000a,inset -6px 0 10px #000a}
+.strap.t{border-radius:10px 10px 0 0;clip-path:polygon(6% 0,94% 0,100% 100%,0 100%)}
+.strap.b{border-radius:0 0 10px 10px;clip-path:polygon(0 0,100% 0,94% 100%,6% 100%)}
+.case{position:relative;padding:20px 30px 22px;background:linear-gradient(165deg,#2c2f31 0%,#17191a 40%,#0c0d0e 100%);clip-path:polygon(9% 0,91% 0,100% 13%,100% 87%,91% 100%,9% 100%,0 87%,0 13%);box-shadow:inset 0 2px 0 #ffffff14}
+.case:before{content:"";position:absolute;inset:7px;clip-path:polygon(8.5% 0,91.5% 0,100% 12%,100% 88%,91.5% 100%,8.5% 100%,0 88%,0 12%);background:linear-gradient(180deg,#121414,#0a0b0b);z-index:0}
+.face{position:relative;z-index:1;border:2px solid var(--blue);border-radius:6px;padding:9px 12px 8px;transform:translateZ(10px)}
+.face .row{display:flex;justify-content:space-between;align-items:baseline}
+.brand{font:700 21px/1 var(--sans);letter-spacing:.16em;color:#f0f0ea}
+.model{font:700 15px/1 var(--sans);letter-spacing:.08em;color:#f0f0ea;font-style:italic}
+.small{font:600 9px/1 var(--sans);letter-spacing:.2em;color:#cfd1ca;text-transform:uppercase;margin:7px 0 6px;display:flex;justify-content:space-between;align-items:center}
+.small .lith{font-style:italic;letter-spacing:.06em;font-size:10px;text-transform:none}
+.small .ticks{display:flex;gap:2px}.small .ticks i{display:block;width:3px;height:6px;background:#cfd1ca}
+.win{position:relative;background:#0a0b0b;border-radius:3px;padding:5px;margin:0 6px}
+.win canvas{display:block;width:100%;aspect-ratio:131/71;image-rendering:pixelated;border-radius:2px;background:#d6d8cc;cursor:pointer;touch-action:pan-y}
+#glare{position:absolute;inset:0;border-radius:3px;background:linear-gradient(115deg,#ffffff2a 0%,#fff0 35%,#fff0 70%,#ffffff12 100%);pointer-events:none;transition:background-position .3s}
+.wr{font:700 11px/1 var(--sans);letter-spacing:.22em;color:var(--green);text-align:center;margin:8px 0 6px}
+.chrono{font:600 9.5px/1 var(--sans);letter-spacing:.26em;color:#cfd1ca;text-align:center;border-top:1px solid #3a78d855;padding-top:6px}
+.lab{position:absolute;z-index:2;font:700 8.5px/1 var(--sans);letter-spacing:.2em;color:#cfd1ca;writing-mode:vertical-rl;text-transform:uppercase}
+.lab.l1{left:13px;top:34%;transform:rotate(180deg)}.lab.l2{left:13px;bottom:24%;transform:rotate(180deg)}.lab.r1{right:13px;bottom:24%}
+.lab i{font-style:normal;color:var(--red)}
+.push{position:absolute;z-index:0;width:16px;height:34px;border:0;border-radius:5px;background:linear-gradient(90deg,#4b4f52,#1e2021 70%);box-shadow:0 2px 4px #000a;cursor:pointer;transition:transform .08s}
+.push:active{transform:translateX(3px)}.push.r:active{transform:translateX(-3px)}
+.cw{position:relative}.push.l{left:-9px}.push.r{right:-9px}
+#bL{top:31%}#bM{bottom:22%}#bA{bottom:22%}
+/* ---------------- face name + rail */
+.now{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px}
+.now b{font:700 19px var(--sans);letter-spacing:.14em}
+.now span{font:500 11px var(--mono);color:#8d918a;letter-spacing:.14em}
+.rail{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x proximity;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.thumb{flex:0 0 112px;scroll-snap-align:start;background:#151718;border:1px solid #26292a;border-radius:10px;padding:6px;cursor:pointer;transition:transform .2s,border-color .2s}
+.thumb canvas{display:block;width:100%;aspect-ratio:131/71;image-rendering:pixelated;border-radius:4px}
+.thumb div{font:600 9.5px var(--sans);letter-spacing:.14em;color:#9a9e96;margin-top:5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thumb.on{border-color:var(--blue);transform:translateY(-3px)}.thumb.on div{color:#fff}
+.help{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.help div{background:#151718;border:1px solid #26292a;border-radius:12px;padding:10px;font-size:12.5px;color:#b9bcb4}
+.help b{display:block;font:700 11px var(--sans);letter-spacing:.18em;color:#fff;margin-bottom:2px}
+.go{display:block;text-align:center;margin:22px 0 0;padding:15px;border-radius:14px;background:linear-gradient(#3a6fd8,#2a55b0);box-shadow:0 4px 0 #173270,inset 0 1px 0 #ffffff40;color:#fff;text-decoration:none;font:700 16px var(--sans);letter-spacing:.14em;text-transform:uppercase}
+.go small{display:block;font:600 10px var(--sans);letter-spacing:.16em;color:#cfdcff}
+footer{margin-top:24px;font:600 10.5px var(--sans);letter-spacing:.14em;color:#6d716b;text-transform:uppercase;text-align:center}
+footer a{color:#9a9e96}
 </style></head><body>
-<h1>Ollee MIP watch firmware</h1>
-<div class="case">
-  <canvas id="cv" width="131" height="71"></canvas>
-  <button class="b" id="bL" aria-label="LIGHT"><span>LIGHT</span></button>
-  <button class="b" id="bM" aria-label="MODE"><span>MODE</span></button>
-  <button class="b" id="bA" aria-label="24HR"><span>24HR</span></button>
+<canvas id="field"></canvas>
+<main>
+<div class="bar"><a href="https://github.com/lorah2262-ops/ollee-mip">Guide &amp; source</a><a class="cta" href="flash.html">Flash →</a></div>
+<canvas id="title" width="600" height="124"></canvas>
+<div class="sub"><span>31 faces · try them</span><b>live</b></div>
+
+<div class="stage"><div class="watch" id="watch">
+  <div class="strap t"></div>
+  <div class="cw">
+  <button class="push l" id="bL" aria-label="LIGHT"></button>
+  <button class="push l" id="bM" aria-label="MODE"></button>
+  <button class="push r" id="bA" aria-label="24HR"></button>
+  <div class="case">
+    <div class="lab l1">Light</div><div class="lab l2">Mode</div><div class="lab r1">12<i>/</i>24H</div>
+    <div class="face">
+      <div class="row"><span class="brand">OLLEE</span><span class="model">MIP-31</span></div>
+      <div class="small"><span class="lith">Memory in pixel</span><span class="ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="win"><canvas id="cv" width="131" height="71"></canvas><div id="glare"></div></div>
+      <div class="wr">WATER RESIST · 8 COLOUR</div>
+      <div class="chrono">BLUETOOTH · CHRONOGRAPH</div>
+    </div>
+  </div>
+  </div>
+  <div class="strap b"></div>
+</div></div>
+
+<div class="now"><b id="nm">…</b><span id="pos"></span></div>
+<div class="rail" id="rail"></div>
+<div class="help">
+  <div><b>MODE</b>next face<br>hold: back</div>
+  <div><b>24HR</b>12/24 h, or the face's own action</div>
+  <div><b>LIGHT</b>the face's button (laps, games…)</div>
 </div>
-<div id="nm">…</div>
-<p>This runs the watch's own face code (faces.c built as WebAssembly), so it draws exactly what the watch draws.
-MODE: next face (hold: back) · 24HR: 12/24 h or the face's action · LIGHT: the face's button · swipe the screen for the next face.</p>
-<p><a href="flash.html"><b>Flash it to your watch →</b></a> · <a href="https://github.com/lorah2262-ops/ollee-mip">Soldering guide and source</a></p>
+<a class="go" href="flash.html">Put it on your watch<small>flash over Bluetooth from Chrome</small></a>
+<footer>This is the watch's real face code (faces.c built as WebAssembly): what you see is what the watch draws · <a href="https://github.com/lorah2262-ops/ollee-mip">source</a></footer>
+</main>
 <script>
 'use strict';
-const PAL = [[26,28,25],[46,72,176],[60,150,64],[64,160,170],[200,46,42],[172,60,150],[214,190,58],[214,216,204]];
 const $ = id => document.getElementById(id);
-let e = null, h24 = 0, loopT = 0, img = null;
-const td = new TextDecoder();
-function cstr(p) { const m = new Uint8Array(e.memory.buffer); let n = p; while (m[n]) n++; return td.decode(m.subarray(p, n)); }
+const PAL = [[26,28,25],[46,72,176],[60,150,64],[64,160,170],[200,46,42],[172,60,150],[214,190,58],[214,216,204]];
 const NAMES = ['CASIO','BOLD','TIMELINE','ANALOG','INFO','CARD TIME','TIC MINT','TIC RED','TIC GLOBE','GLYPHS','F-91W','PULSE','STOPWATCH','TIMER','ALARM','GAMES','DATA BANK','VECTOR','CAMCORDER','NIGHT DRIVE','DISC','DESKTOP','OFFLINE','CRT','ATELIER','LUCKY','MOON','NIGHT SKY','BLOOM','STAMP','CHESS'];
-function name() { const id = e.w_face(); return NAMES[id] || ('FACE ' + id); }
+const F = {A:[126,17,17,17,126],E:[127,73,73,73,65],I:[0,65,127,65,0],L:[127,64,64,64,64],M:[127,2,12,2,127],O:[62,65,65,65,62],P:[127,9,9,9,6],' ':[0,0,0,0,0]};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------------- the warped dot field (same as the flash page)
+const fc = $('field'), fx = fc.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+const ptr = { x: -999, y: -999, s: 0, down: false }, rings = [];
+function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; fc.width = W * DPR; fc.height = H * DPR; wake(); }
+addEventListener('resize', resize);
+function warp(x, y) {
+  let dx = 0, dy = 0, lit = 0;
+  if (ptr.s > 0.01) { const ax = x - ptr.x, ay = y - ptr.y, d2 = ax * ax + ay * ay, R = 130; if (d2 < R * R * 5) { const d = Math.sqrt(d2) || 1, e = Math.exp(-d2 / (R * R)); dx += ax / d * ptr.s * 36 * e; dy += ay / d * ptr.s * 36 * e; lit = ptr.s * e; } }
+  for (const r of rings) { const ax = x - r.x, ay = y - r.y, d = Math.sqrt(ax * ax + ay * ay) || 1, b = (d - r.r) / 24; if (b > -3 && b < 3) { const e = Math.exp(-b * b); dx += ax / d * r.a * 18 * e; dy += ay / d * r.a * 18 * e; lit = Math.max(lit, r.a * e); } }
+  return [x + dx, y + dy, lit];
+}
+function drawField() {
+  fx.setTransform(DPR, 0, 0, DPR, 0, 0); fx.fillStyle = '#0b0c0c'; fx.fillRect(0, 0, W, H);
+  const S = 18, cols = Math.ceil(W / S) + 2, rows = Math.ceil(H / S) + 2;
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const p = warp(i * S - S / 2, j * S - S / 2), r = 1.3 + p[2] * 2;
+    fx.fillStyle = p[2] > 0.04 ? `rgba(${58 + p[2] * 150 | 0},${111 + p[2] * 60 | 0},216,${(0.28 + p[2] * 0.72).toFixed(2)})` : '#2c2f30';
+    fx.fillRect(p[0] - r / 2, p[1] - r / 2, r, r);
+  }
+}
+// ---------------- the dot-matrix title
+const tc = $('title'), tx = tc.getContext('2d'), tdots = [];
+let titleMoving = true;
+{ let x0 = 0; const T = 'OLLEE MIP', cell = 600 / (T.length * 6 - 1);
+  for (const ch of T) { F[ch].forEach((col, i) => { for (let r = 0; r < 7; r++) if (col >> r & 1) tdots.push({ hx: (x0 + i) * cell + cell / 2, hy: r * cell + cell / 2 + 6, x: 0, y: 0, vx: 0, vy: 0, red: x0 >= 36 }); }); x0 += 6; }
+  tdots.forEach((d, k) => { d.x = d.hx + Math.sin(k * 1.7) * 400; d.y = d.hy + Math.cos(k * 2.3) * 160; }); tdots.cell = cell; }
+function drawTitle() {
+  const r = tc.getBoundingClientRect(), sx = tc.width / r.width, px = (ptr.x - r.left) * sx, py = (ptr.y - r.top) * sx;
+  tx.clearRect(0, 0, tc.width, tc.height); let moving = false;
+  for (const d of tdots) {
+    let ax = (d.hx - d.x) * 0.08, ay = (d.hy - d.y) * 0.08;
+    if (ptr.s > 0.01) { const qx = d.x - px, qy = d.y - py, q2 = qx * qx + qy * qy; if (q2 < 12000) { const q = Math.sqrt(q2) || 1, f = ptr.s * 70 / (q + 18); ax += qx / q * f; ay += qy / q * f; } }
+    d.vx = (d.vx + ax) * 0.8; d.vy = (d.vy + ay) * 0.8; d.x += d.vx; d.y += d.vy;
+    if (Math.abs(d.vx) + Math.abs(d.vy) > 0.05 || Math.abs(d.hx - d.x) > 0.3) moving = true;
+    tx.fillStyle = d.red ? '#d8453a' : '#e8e9e3'; tx.beginPath(); tx.arc(d.x, d.y, tdots.cell * 0.42, 0, 7); tx.fill();
+  }
+  titleMoving = moving;
+}
+let last = 0, rafOn = false, aliveUntil = 0;
+function wake(ms) { aliveUntil = Math.max(aliveUntil, performance.now() + (ms || 1400)); if (!rafOn) { rafOn = true; requestAnimationFrame(tick); } }
+function tick(t) {
+  const dt = Math.min(50, t - (last || t)); last = t;
+  if (!ptr.down) ptr.s = Math.max(0, ptr.s - dt / 700);
+  for (let k = rings.length - 1; k >= 0; k--) { const r = rings[k]; r.r += dt * 0.42; r.a -= dt / 1500; if (r.a <= 0) rings.splice(k, 1); }
+  drawField(); drawTitle();
+  if (t < aliveUntil || ptr.s > 0 || rings.length || titleMoving) requestAnimationFrame(tick); else { rafOn = false; last = 0; }
+}
+function ripple(a) { const r = $('cv').getBoundingClientRect(); rings.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width * 0.3, a: a || 0.7 }); wake(); }
+addEventListener('pointermove', e => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.s = Math.min(1, ptr.s + 0.2); tilt(e.clientX, e.clientY); wake(); }, { passive: true });
+addEventListener('pointerdown', e => { ptr.down = true; ptr.x = e.clientX; ptr.y = e.clientY; ptr.s = 1; wake(); }, { passive: true });
+addEventListener('pointerup', () => { ptr.down = false; wake(); });
+addEventListener('scroll', () => wake(300), { passive: true });
+// ---------------- the watch tilts in 3D
+const watchEl = $('watch');
+function tilt(x, y) {
+  if (reduce) return;
+  const r = watchEl.getBoundingClientRect(), ry = Math.max(-1, Math.min(1, (x - r.left - r.width / 2) / (innerWidth / 2))) * 14, rx = -Math.max(-1, Math.min(1, (y - r.top - r.height / 2) / (innerHeight / 2))) * 9;
+  watchEl.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+  $('glare').style.background = `linear-gradient(${115 + ry * 3}deg,#ffffff30 0%,#fff0 ${35 + rx}%,#fff0 70%,#ffffff12 100%)`;
+}
+addEventListener('deviceorientation', e => { if (e.gamma == null || ptr.down) return; tilt(innerWidth / 2 + e.gamma * 12, innerHeight / 2 + (e.beta - 45) * 10); }, { passive: true });
+
+// ---------------- the watch's own code
+let e = null, h24 = 0, loopT = 0, img = null, thumbs = [];
+const ctx = $('cv').getContext('2d');
+function tickWatch(d) { d = d || new Date(); e.w_link(0); e.w_tick(d.getHours(), d.getMinutes(), d.getSeconds(), d.getDay(), d.getDate(), d.getMonth(), d.getFullYear(), d.getMilliseconds()); while (e.w_event()) { } }
+function paint(c, im) {
+  const f = new Uint8Array(e.memory.buffer, e.w_fb(), 144 * 72), px = im.data;
+  for (let y = 0; y < 71; y++) for (let x = 0; x < 131; x++) { const p = PAL[f[(y + 1) * 144 + x + 2] & 7], i = (y * 131 + x) * 4; px[i] = p[0]; px[i + 1] = p[1]; px[i + 2] = p[2]; px[i + 3] = 255; }
+  c.putImageData(im, 0, 0);
+}
+let shown = -1;
 function frame() {
   clearTimeout(loopT);
-  const d = new Date();
-  e.w_link(0);
-  e.w_tick(d.getHours(), d.getMinutes(), d.getSeconds(), d.getDay(), d.getDate(), d.getMonth(), d.getFullYear(), d.getMilliseconds());
-  while (e.w_event()) { }
-  const ctx = $('cv').getContext('2d'); img = img || ctx.createImageData(131, 71);
-  const f = new Uint8Array(e.memory.buffer, e.w_fb(), 144 * 72), px = img.data;
-  for (let y = 0; y < 71; y++) for (let x = 0; x < 131; x++) {
-    const c = PAL[f[(y + 1) * 144 + x + 2] & 7], i = (y * 131 + x) * 4;
-    px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; px[i + 3] = 255;
-  }
-  ctx.putImageData(img, 0, 0);
-  $('nm').textContent = name();
+  tickWatch(); img = img || ctx.createImageData(131, 71); paint(ctx, img);
+  const id = e.w_face();
+  if (id !== shown) { shown = id; $('nm').textContent = NAMES[id] || 'FACE ' + id; $('pos').textContent = String(id + 1).padStart(2, '0') + ' / ' + NAMES.length; thumbs.forEach((t, k) => t.classList.toggle('on', k === id)); const t = thumbs[id]; if (t) t.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); ripple(0.6); }
   loopT = setTimeout(frame, e.w_anim() ? 50 : 1000 - new Date().getMilliseconds() + 5);
+}
+function buildRail() {
+  const keep = e.w_face(), d = new Date();
+  if (e.w_secAlways) e.w_secAlways(1);
+  NAMES.forEach((n, id) => {
+    const el = document.createElement('div'); el.className = 'thumb';
+    const c = document.createElement('canvas'); c.width = 131; c.height = 71;
+    el.appendChild(c); const l = document.createElement('div'); l.textContent = n; el.appendChild(l);
+    e.w_restoreFace(id); tickWatch(d); tickWatch(d);
+    const cx = c.getContext('2d'); paint(cx, cx.createImageData(131, 71));
+    el.onclick = () => { e.w_setFace(id); frame(); };
+    $('rail').appendChild(el); thumbs.push(el);
+  });
+  if (e.w_secAlways) e.w_secAlways(0);
+  e.w_restoreFace(keep);
 }
 (async () => {
   const { instance } = await WebAssembly.instantiate(await (await fetch('faces.wasm')).arrayBuffer(), {});
   e = instance.exports;
   if (e.w_toolsCheck) e.w_toolsCheck();
+  buildRail();
+  e.w_setFace(5);                                       // open on Card Time
   frame();
   let t = 0, held = false;
   $('bM').addEventListener('pointerdown', () => { held = false; t = setTimeout(() => { held = true; e.w_uiBack(); frame(); }, 800); });
@@ -63,7 +215,8 @@ function frame() {
   $('bL').onclick = () => { if (e.w_uiLight()) e.w_button(0); else { if (e.w_light) e.w_light(); if (e.w_lightTap) e.w_lightTap(); } frame(); };
   let x0 = null;
   $('cv').addEventListener('pointerdown', ev => { x0 = ev.clientX; });
-  $('cv').addEventListener('pointerup', ev => { if (x0 !== null && Math.abs(ev.clientX - x0) > 30) { e.w_button(1); frame(); } x0 = null; });
-})().catch(err => { $('nm').textContent = 'Could not load the emulator: ' + err; });
+  $('cv').addEventListener('pointerup', ev => { if (x0 !== null && Math.abs(ev.clientX - x0) > 30) { if (ev.clientX < x0) e.w_button(1); else { const id = (e.w_face() + NAMES.length - 1) % NAMES.length; e.w_setFace(id); } frame(); } x0 = null; });
+})().catch(err => { $('nm').textContent = 'Could not load: ' + err; });
+resize();
 </script>
 </body></html>
