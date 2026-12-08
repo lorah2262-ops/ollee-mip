@@ -12,7 +12,7 @@ ST's transport layer for the radio core, and a framebuffer the faces draw into.
 | `chess39.c` | the 3D chess game (rules, the watch's player, the 2.5D renderer) |
 | `pulse_ui.c` | the PULSE face's screens: menu, notifications, music, macros, Ask AI, camera, maps, QR wallet |
 | `tools38.c` | stopwatch, timers, alarms, games, data bank |
-| `gamecards_data.h`, `cardtime/export_games.py` | the games' cards, cut from the same public-domain deck as Card Time |
+| `gamecards_data.h`, `cardtime/export_games.py` | the games' cards: Card Time's public-domain deck (Vector Playing Cards) at Card Time's size |
 | `custom.c` | your own faces (a small block format, see the top of the file) and the MODE order |
 | `cardtime/`, `cardtime_data.h` | Card Time's card art and its generators |
 | `port/` | glue for ST's transport layer (adapted from ST's files) |

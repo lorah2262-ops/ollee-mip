@@ -385,83 +385,70 @@ static const char *tmName(int i) { return tt.t[i].name; }
 static int cbw, cbh;
 static void cpx(int x, int y, int c) { if ((unsigned) x < (unsigned) cbw && (unsigned) y < (unsigned) cbh) cfScratch[y * cbw + x] = (uint8_t) c; }
 static int scol(int s) { return s == 1 || s == 2 ? RD : K; }
-// 3.9: the cards are Card Time's own deck (gamecards_data.h, made by cardtime/export_games.py): its
-// index letters, its pips and layouts, its ornate ace and its court pictures, at four sizes
-static int gcPick(int w, int h)
+// 3.9: the cards are Card Time's own deck (gamecards_data.h, made by cardtime/export_games.py):
+// big cards at Card Time's size (63 x 92), reduced the way Card Time reduces its scenes; number
+// cards and aces are put together from pieces of those, court cards and the back are stored as
+// their top half and turned half round for the bottom. Small cards (golf's columns): index + pip.
+static void gcPiece(int off, int ox, int oy, int c, int flip)   // a 1-bit piece at its own place (+ ox, oy); flip: turned half round with the card
 {
-    int best = 0;
-    for (int k = 0; k < GC_N; k++) if (iabs(GC_H[k] - h) + iabs(GC_W[k] - w) < iabs(GC_H[best] - h) + iabs(GC_W[best] - w)) best = k;
-    return best;
-}
-static void gcBits(int off, int x, int y, int c, int flip)   // a 1-bit piece, top-left at x, y; flip: turned half round with the card
-{
-    int w = GC_BLOB[off], h = GC_BLOB[off + 1];
-    const uint8_t *b = GC_BLOB + off + 2;
+    int x0 = GC_BLOB[off] + ox, y0 = GC_BLOB[off + 1] + oy, w = GC_BLOB[off + 2], h = GC_BLOB[off + 3];
+    const uint8_t *b = GC_BLOB + off + 4;
     for (int j = 0; j < h; j++) for (int i = 0; i < w; i++)
     {
         int k = j * w + i;
-        if (b[k >> 3] >> (7 - (k & 7)) & 1) { if (flip) cpx(cbw - 1 - (x + i), cbh - 1 - (y + j), c); else cpx(x + i, y + j, c); }
+        if (b[k >> 3] >> (7 - (k & 7)) & 1) { if (flip) cpx(cbw - 1 - (x0 + i), cbh - 1 - (y0 + j), c); else cpx(x0 + i, y0 + j, c); }
     }
 }
-static void gcPip(int off, int cx, int cy, int c, int flip)  // a pip centred at cx, cy; flip: upside down
+static void gcPip(int off, int cx, int cy, int c, int flip)    // a piece centred at cx, cy; flip: upside down
 {
-    int w = GC_BLOB[off], h = GC_BLOB[off + 1], x0 = cx - w / 2, y0 = cy - h / 2;
-    const uint8_t *b = GC_BLOB + off + 2;
+    int w = GC_BLOB[off + 2], h = GC_BLOB[off + 3], x0 = cx - w / 2, y0 = cy - h / 2;
+    const uint8_t *b = GC_BLOB + off + 4;
     for (int j = 0; j < h; j++) for (int i = 0; i < w; i++)
     {
         int k = j * w + i;
         if (b[k >> 3] >> (7 - (k & 7)) & 1) { if (flip) cpx(x0 + w - 1 - i, y0 + h - 1 - j, c); else cpx(x0 + i, y0 + j, c); }
     }
 }
-static void cardMake(int w, int h, int code)              // code = suit * 13 + rank (rank 0 = ace), 255 = its back
+static void gcHalf(int off)                                     // a court card or the back: the top half, and the same turned for the bottom
 {
+    static const uint8_t TO[4] = { K, WH, RD, CTR };
+    const uint8_t *b = GC_BLOB + off;
+    for (int y = 0; y < GC_BH / 2; y++) for (int x = 0; x < GC_BW; x++)
+    {
+        int n = y * GC_BW + x; uint8_t v = TO[b[n >> 2] >> (6 - 2 * (n & 3)) & 3];
+        cfScratch[y * GC_BW + x] = v; cfScratch[(GC_BH - 1 - y) * GC_BW + GC_BW - 1 - x] = v;
+    }
+}
+static void cardMake(int w, int h, int code)              // code = suit * 13 + rank (rank 0 = ace), 255 = its back; h < 40: a small card
+{
+    int big = h >= 40;
+    w = big ? GC_BW : GC_SW; h = big ? GC_BH : GC_SH;
     cbw = w; cbh = h;
+    int r = code % 13, s = code / 13, c = code == 255 ? K : scol(s);
+    if (big && (code == 255 || r >= 10)) { gcHalf(code == 255 ? GC_BACK : GC_COURT[s * 3 + r - 10]); return; }
     for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
     {
         int cx = x < 3 ? 3 - x : x > w - 4 ? x - (w - 4) : 0, cy = y < 3 ? 3 - y : y > h - 4 ? y - (h - 4) : 0, d = cx * cx + cy * cy;
         cfScratch[y * w + x] = d > 10 ? CTR : (d > 4 || x == 0 || y == 0 || x == w - 1 || y == h - 1) ? K : WH;
     }
-    if (code == 255)                                      // the back: a white margin, a red field, a quiet diamond lattice, a white frame line
+    if (!big)
     {
-        int m = h < 30 ? 2 : 3, p = h < 30 ? 4 : 6;
-        for (int y = m; y < h - m; y++) for (int x = m; x < w - m; x++)
-        {
-            int u = x - m, v = y - m, line = h >= 44 && (x == m + 2 || y == m + 2 || x == w - 3 - m || y == h - 3 - m);
-            int lat = (u + v) % p == 0 || (u - v + 600) % p == 0;
-            cfScratch[y * w + x] = line ? WH : lat ? (h < 30 ? RD : K) : RD;
-        }
+        if (code == 255) { for (int y = 2; y < h - 2; y++) for (int x = 2; x < w - 2; x++) cfScratch[y * w + x] = (x == 2 || y == 2 || x == w - 3 || y == h - 3) ? WH : RD; return; }
+        int g = GC_SGLY[r], gw = GC_BLOB[g + 2], gh = GC_BLOB[g + 3], p = GC_SPIP[s], pw = GC_BLOB[p + 2];
+        gcPiece(g, 2, 2, c, 0);
+        gcPiece(p, 2 + (gw - pw) / 2, 3 + gh, c, 0);
         return;
     }
-    int r = code % 13, s = code / 13, c = scol(s), k = gcPick(w, h);
-    int g = GC_GLY[k][r], gw = GC_BLOB[g], gh = GC_BLOB[g + 1], ip = GC_IPIP[k][s], pw = GC_BLOB[ip];
-    int ix = h < 30 ? 2 : 3, iy = 2, px_ = ix + (gw - pw) / 2;
-    if (px_ < 1) px_ = 1;
-    for (int f = 0; f < (h >= 44 ? 2 : 1); f++) { gcBits(g, ix, iy, c, f); gcBits(ip, px_, iy + gh + 1, c, f); }
-    if (h < 44) return;
-    if (r == 0) { gcPip(GC_ACE[k][s], w / 2, h / 2, c, 0); return; }
-    if (r >= 10)                                          // a court card: the deck's frame, its suit in the corners, a crown and the letter, mirrored
-    {
-        int fx = GC_FX[k], fy = GC_FY[k], x1 = w - 1 - fx, y1 = h - 1 - fy, cp = GC_CPIP[k][s];
-        int cr = GC_CRT[k][r - 10], bl = GC_CRT[k][r - 7], crw = GC_BLOB[cr], crh = GC_BLOB[cr + 1], blw = GC_BLOB[bl], blh = GC_BLOB[bl + 1];
-        int other = c == RD ? K : RD, top = fy + 2 + (h / 2 - fy - 2 - crh - 1 - blh) / 2;
-        for (int x = fx; x <= x1; x++) { cpx(x, fy, K); cpx(x, y1, K); if ((x & 1) == 0) cpx(x, h / 2, K); }
-        for (int y = fy; y <= y1; y++) { cpx(fx, y, K); cpx(x1, y, K); }
-        for (int f = 0; f < 2; f++)
-        {
-            gcBits(cr, (w - crw) / 2, top, other, f);
-            gcBits(bl, (w - blw) / 2, top + crh + 1, c, f);
-            gcBits(cp, fx + 2, fy + 2, c, f);
-        }
-        return;
-    }
-    int cp = GC_CPIP[k][s];
+    for (int f = 0; f < 2; f++) { gcPiece(GC_GLY[r], 0, 0, c, f); gcPiece(GC_IPIP[s], 0, 0, c, f); }
+    if (r == 0) { gcPip(GC_ACE[s], w / 2, h / 2, c, 0); return; }
     for (int i = 0; i <= r; i++)
-        gcPip(cp, GC_LAY[r - 1][i][0] * w / 1000, GC_LAY[r - 1][i][1] * h / 1000, c, GC_LAY[r - 1][i][2]);
+        gcPip(GC_CPIP[s], GC_LAY[r - 1][i][0] * w / 1000, GC_LAY[r - 1][i][1] * h / 1000, c, GC_LAY[r - 1][i][2]);
 }
 static void cardBlit(int cx2, int cy2, int a)             // centre in half pixels; a: 256 = a turn
 {
-    int ca = cfCos(a), sa = cfSin(a), R = (cbw + cbh) / 2 + 2;
-    int x0 = cx2 / 2 - R, x1 = cx2 / 2 + R, y0 = cy2 / 2 - R, y1 = cy2 / 2 + R;
+    int ca = cfCos(a), sa = cfSin(a), ac = ca < 0 ? -ca : ca, as = sa < 0 ? -sa : sa;
+    int ex = (ac * cbw + as * cbh) / 2048 + 2, ey = (as * cbw + ac * cbh) / 2048 + 2;     // the turned card's own box
+    int x0 = cx2 / 2 - ex, x1 = cx2 / 2 + ex, y0 = cy2 / 2 - ey, y1 = cy2 / 2 + ey;
     if (x0 < 0) x0 = 0;
     if (y0 < 0) y0 = 0;
     if (x1 > 130) x1 = 130;
@@ -579,15 +566,14 @@ static void pkButton(int b)
 }
 static void pkDraw(void)
 {
-    static const int8_t A[5] = { -10, -5, 0, 5, 10 }, LIFT[5] = { 5, 2, 0, 2, 5 };
     for (int i = 0; i < 5; i++)
     {
-        int cy = 50 + LIFT[i] - ((phase == 1 && pkHeld[i]) || (phase == 2 && pkWin[i]) ? 8 : 0);
-        card(38 + i * 47, cy * 2, A[i], 36, 50, phase ? pk[i] : 255);
+        int k = i - 2, up = (phase == 1 && pkHeld[i]) || (phase == 2 && pkWin[i]) ? 7 : 0;
+        card(2 * (66 + k * 23), 2 * (74 + iabs(k) * 5 - up), k * 8, 63, 92, phase ? pk[i] : 255);
     }
     if (phase == 1)
     {
-        markDown((38 + pkCur * 47) / 2, 17 + LIFT[pkCur] - (pkHeld[pkCur] ? 8 : 0), RD);
+        { int k = pkCur - 2; markDown(66 + k * 23 - 10, 15 + iabs(k) * 5 - (pkHeld[pkCur] ? 7 : 0), RD); }
         tabT(0, 0, "JACKS+", K, WH); tabBL("HOLD"); tabBR("DRAW");
     }
     else if (phase == 2)
@@ -635,11 +621,16 @@ static void bjButton(int b)
 }
 static void bjDraw(void)
 {
-    if (!phase) { card(40, 40, -7, 36, 50, 255); card(80, 44, 5, 36, 50, 255); card(176, 100, 0, 36, 50, 255); tabT(0, 45, "CHIPS", K, WH); tabNum(0, gs.bjCh); tabBR("DEAL"); return; }
-    int dn = bjDn, step = dn > 3 ? 12 : 20;
-    for (int i = 0; i < dn; i++) card(40 + i * step * 2, 40 + (i & 1) * 4, i & 1 ? 5 : -7, 36, 50, phase == 1 && i == 1 ? 255 : bjD[i]);
-    int pn = bjPn, ps = pn > 3 ? 44 / (pn - 1) : 22, x0 = 176 - (pn - 1) * ps;
-    for (int i = 0; i < pn; i++) { int a = pn > 1 ? -8 + 16 * i / (pn - 1) : 0; card(x0 + i * ps * 2, 100 + (i == 0 || i == pn - 1 ? 4 : 0), a, 36, 50, bjP[i]); }
+    if (!phase) { card(44, 36, -12, 63, 92, 255); card(80, 24, 8, 63, 92, 255); card(190, 150, -12, 63, 92, 255); tabT(0, 45, "CHIPS", K, WH); tabNum(0, gs.bjCh); tabBR("DEAL"); return; }
+    int dn = bjDn, step = dn > 2 ? 34 / (dn - 1) : 18;          // the dealer's cards top left, yours bottom right, cut by the screen like Card Time
+    for (int j = 0; j < dn; j++)                              // the hole card (the 2nd) lies under the 1st, like the mockup
+    {
+        int i = j == 0 ? 1 : j == 1 ? 0 : j, slot = i == 1 ? 0 : i == 0 ? 1 : i;
+        if (i >= dn) continue;
+        card(2 * (22 + slot * step), 2 * (16 - (slot & 1) * 4), slot & 1 ? 8 : -12, 63, 92, phase == 1 && i == 1 ? 255 : bjD[i]);
+    }
+    int pn = bjPn, ps = pn > 2 ? 36 / (pn - 1) : 20;
+    for (int i = 0; i < pn; i++) card(2 * (90 + i * ps - (pn > 2 ? 8 : 0)), 2 * (74 + i * 3), -10 - i * (pn > 2 ? 30 / (pn - 1) : 12), 63, 92, bjP[i]);
     char b[16];
     if (phase == 1)
     {
@@ -668,8 +659,8 @@ static void hlButton(int b)
 }
 static void hlDraw(void)
 {
-    card(208, 96, 8, 50, 70, phase == 2 ? hlNext : 255);
-    card(104, 92, -7, 62, 88, phase ? hlCur : 255);
+    card(224, 80, -14, 63, 92, phase == 2 ? hlNext : 255);
+    card(92, 116, 12, 63, 92, phase ? hlCur : 255);
     if (phase == 1) { tabT(72, 0, "STREAK", K, WH); tabNum(0, hlStreak); tabBL("LOWER"); tabBR("HIGHER"); }
     else if (phase == 2) { tabT(0, 0, "MISSED", RD, WH); tabT(72, 0, "BEST", K, WH); tabNum(0, gs.hlBest); tabBR("AGAIN"); }
     else { tabT(72, 0, "BEST", K, WH); tabNum(0, gs.hlBest); tabBR("DEAL"); }
@@ -707,7 +698,7 @@ static void gfButton(int b)
 }
 static void gfDraw(void)
 {
-    if (!phase) { for (int c = 0; c < 7; c++) card(20 + c * 37, 34, 0, 17, 24, 255); card(124, 116, 3, 36, 50, 255); tabT(0, 45, "BEST", K, WH); tabNum(44, gs.golfBest > 52 ? 0 : gs.golfBest); tabBR("DEAL"); return; }
+    if (!phase) { for (int c = 0; c < 7; c++) card(20 + c * 37, 34, 0, 17, 24, 255); card(152, 150, -6, 63, 92, 255); tabT(0, 45, "BEST", K, WH); tabNum(44, gs.golfBest > 52 ? 0 : gs.golfBest); tabBR("DEAL"); return; }
     for (int c = 0; c < 7; c++)
     {
         int n = gfN[c], cx2 = 20 + c * 37;
@@ -715,29 +706,39 @@ static void gfDraw(void)
         if (n) card(cx2, 24 + (n - 1) * 6, 0, 17, 24, gfCol[c][n - 1]);
         if (c == gfCur && phase == 1 && n) fill(cx2 / 2 - 8, 12 + (n - 1) * 3 + 14, 17, 2, gfCan(c) ? GR : RD);
     }
-    if (gfStockN) card(52, 124, -6, 36, 50, 255);
-    card(124, 116, 3, 36, 50, gfWaste);
+    if (gfStockN) card(56, 144, 8, 63, 92, 255);
+    card(152, 150, -6, 63, 92, gfWaste);
     if (phase == 1) { tabNum(44, gfStockN); tabBL("TAKE"); tabBR(gfStockN ? "DRAW" : "-"); }
     else { char b[12] = "LEFT "; itoa_(b + 5, gfLeft()); tabT(0, 45, gfLeft() ? b : "CLEARED", gfLeft() ? K : GR, WH); tabNum(44, gs.golfBest); tabBR("AGAIN"); }
 }
 
+static uint32_t gmGen;                                    // bumped by anything that changes a game's screen
 static void gameOpen(void)
 {
+    gmGen++;
     if (game != (int) gs.sel) { game = (int) gs.sel; phase = 0; }
     scr = S_GAME; scrIdle = 0; gameAt = uSec; uiDirty = 1;
 }
 static void gameButton(int b)
 {
+    gmGen++;
     gameAt = uSec;
     switch (game) { case 0: pkButton(b); break; case 1: bjButton(b); break; case 2: hlButton(b); break; default: gfButton(b); }
 }
+static uint32_t gmKey;
 static void drawGame(void)
 {
+    // 3.9: the big cards cost more to turn, so a game's screen is kept in snap and a redraw with
+    // nothing changed (the minute) is a copy (snapGames 2 = a game's screen, 1 = the GAMES face)
+    typedef uint32_t __attribute__((may_alias)) u32d;
+    uint32_t key = 0x5A000000u ^ (gmGen * 2654435761u) ^ (uint32_t) game;
     fitNative = 2;
+    if (snapGames == 2 && key == gmKey) { for (int i = 0; i < W * H / 4; i++) ((u32d *) fb)[i] = ((const u32d *) snap)[i]; return; }
     clear(K);
     switch (game) { case 0: pkDraw(); break; case 1: bjDraw(); break; case 2: hlDraw(); break; default: gfDraw(); }
+    for (int i = 0; i < W * H / 4; i++) ((u32d *) snap)[i] = ((const u32d *) fb)[i];
+    snapGames = 2; ctCacheSc = -1; csSnapOk = 0; gmKey = key;
 }
-static uint32_t gmKey;
 static void faceGames(void)                              // the fan: one card set per game, like Card Time
 {
     fitNative = 2;
@@ -745,12 +746,12 @@ static void faceGames(void)                              // the fan: one card se
     // Time's resting cards), so the once-a-minute redraw is a copy, not three turned cards
     typedef uint32_t __attribute__((may_alias)) u32g;
     uint32_t key = gs.sum ^ (game == (int) gs.sel && phase == 1 ? 0x80000000u : 0u);
-    if (snapGames && key == gmKey) { for (int i = 0; i < W * H / 4; i++) ((u32g *) fb)[i] = ((const u32g *) snap)[i]; return; }
+    if (snapGames == 1 && key == gmKey) { for (int i = 0; i < W * H / 4; i++) ((u32g *) fb)[i] = ((const u32g *) snap)[i]; return; }
     if (gs.sel == 4) { chessGamesCard(); return; }        // 3.9: CHESS, the 3D game (chess39.c)
     clear(K);
     static const uint8_t FAN[4][3] = { { 1 * 13 + 12, 3 * 13, 0 }, { 255, 1 * 13 + 12, 0 }, { 255, 255, 1 * 13 + 6 }, { 3 * 13 + 2, 2 * 13 + 3, 4 } };
-    static const int8_t FA[3] = { -14, -4, 9 };
-    for (int i = 0; i < 3; i++) card(60 + i * 66, i == 1 ? 80 : 92, FA[i], 50, 70, FAN[gs.sel][i]);
+    static const int8_t FA[3] = { -18, 0, 14 }, FX[3] = { 26, 66, 104 }, FY[3] = { 66, 60, 66 };
+    for (int i = 0; i < 3; i++) card(2 * FX[i], 2 * FY[i], FA[i], 63, 92, FAN[gs.sel][i]);
     char nm[16]; cut(nm, GNAME[gs.sel], 12); cut(nm + slen(nm), " >", 3);
     tabT(0, 0, nm, K, WH);
     int best = gs.sel == 0 ? gs.pokBest : gs.sel == 1 ? gs.bjBest : gs.sel == 2 ? gs.hlBest : (gs.golfBest > 52 ? 0 : gs.golfBest);

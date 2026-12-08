@@ -1,28 +1,121 @@
-"""gamecards_data.h: the GAMES face's cards, cut from the same public-domain deck (Byron Knoll) that
-CARD TIME is made from, so the games' cards look like Card Time's.
+"""gamecards_data.h: the GAMES face's cards, from the same public-domain deck Card Time is made from
+(Byron Knoll's "Vector Playing Cards", all 52; the SVGs are at github.com/notpeter/Vector-Playing-Cards,
+rendered to 700 x 1017 PNGs in DECK: rsvg-convert -w 700 -h 1017 -b white X.svg -o X.png).
 
-The watch draws a card from pieces at four sizes (17x24, 36x50, 50x70, 62x88): the corner index
-(the deck's own rank letters and a small pip), the pips (spade and heart from the deck; diamond and
-club drawn to match), the ace's big pip (the deck's ornate ace of spades), the pip layouts measured
-from the deck, and the court cards' pictures (J Q K, black and red), reduced exactly as Card Time
-reduces its scenes: black, white and red, with a checker for the blues.
-Needs the deck PNGs (DECK below). Run: python3 export_games.py  ->  ../gamecards_data.h"""
-import os, sys
+Big cards (63 x 92, Card Time's own size) are reduced exactly as Card Time reduces its scenes:
+LANCZOS, then black / white / red, with a checker for the blues. To fit the watch:
+  - number cards and aces are stored as pieces cut from those renders (the corner index, the
+    corner pip, one pip of each suit, the ace's big pip) and put back with the deck's pip layouts;
+  - court cards and the back are stored as their top half (2 bits a pixel), the bottom half is the
+    top turned half round, as on the cards themselves.
+Small cards (17 x 24, golf's columns) are a crisp index and a pip.
+Run: python3 export_games.py  ->  ../gamecards_data.h"""
+import os
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DECK = os.environ.get('DECK', '/home/claude/ollee/cardtime')
+DECK = os.environ.get('DECK', '/home/claude/ollee/deck4')
 OUT = os.path.join(HERE, '..', 'gamecards_data.h')
-SIZES = [(17, 24), (36, 50), (50, 70), (62, 88)]
 RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']
-# per size: rank height, index pip height, centre pip height, ace pip height
-P = {24: (7, 5, 0, 0), 50: (8, 6, 7, 19), 70: (10, 7, 10, 27), 88: (11, 8, 12, 34)}
-# the corner index: Helvetica-like, as on the deck, but drawn as crisp pixels (a font hinted to the size)
-from PIL import ImageFont
-IDXF = {24: 'LiberationSansNarrow-Bold', 50: 'LiberationSansNarrow-Bold', 70: 'LiberationSansNarrow-Regular', 88: 'LiberationSansNarrow-Regular'}
-def index_glyph(r, target, fname):
+SUITS = 'SHDC'                                      # the watch's suit order
+BW, BH, SS = 63, 92, 8                              # the big card, and Card Time's supersampling
+SW, SH = 17, 24
+
+def back_art():                                     # a back in the deck's manner: red, a white lattice, an oval
+    w, h = 700, 1017; im = Image.new('RGB', (w, h), (255, 255, 255)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([40, 40, w - 41, h - 41], 28, fill=(200, 30, 30))
+    for k in range(-h, w + h, 46):
+        d.line([(k, 40), (k + h, 40 + h)], fill=(255, 255, 255), width=7); d.line([(k, 40), (k - h, 40 + h)], fill=(255, 255, 255), width=7)
+    d.rounded_rectangle([40, 40, w - 41, h - 41], 28, outline=(255, 255, 255), width=40)
+    d.rounded_rectangle([70, 70, w - 71, h - 71], 20, outline=(200, 30, 30), width=14)
+    d.ellipse([w / 2 - 150, h / 2 - 190, w / 2 + 150, h / 2 + 190], fill=(200, 30, 30), outline=(255, 255, 255), width=18)
+    d.ellipse([w / 2 - 90, h / 2 - 120, w / 2 + 90, h / 2 + 120], outline=(255, 255, 255), width=12)
+    return im
+
+def cls(r, g, b, x, y):                             # Card Time's to_panel: 0 black, 1 white, 2 red
+    lum = (r * 299 + g * 587 + b * 114) / 1000
+    if r > 110 and r > g * 1.6 and r > b * 1.6: return 2
+    if lum < 118: return 0
+    if b > r + 25 and b > g: return 0 if (x + y) & 1 else 1
+    if lum < 150 and (x + y) % 4 == 0: return 0
+    return 1
+
+def corner_out(x, y, w, h):                         # outside the card's rounded corner (the watch's own formula)
+    cx = 3 - x if x < 3 else x - (w - 4) if x > w - 4 else 0
+    cy = 3 - y if y < 3 else y - (h - 4) if y > h - 4 else 0
+    return cx * cx + cy * cy > 10
+
+def render(name):
+    im = back_art() if name == 'BACK' else Image.open(os.path.join(DECK, name + '.png')).convert('RGB')
+    big = im.resize((BW * SS, BH * SS), Image.LANCZOS)
+    ImageDraw.Draw(big).rounded_rectangle([0, 0, BW * SS - 1, BH * SS - 1], radius=int(BH * SS * 0.045), outline=(0, 0, 0), width=SS)
+    a = np.array(big.resize((BW, BH), Image.LANCZOS)).astype(int)
+    return np.array([[3 if corner_out(x, y, BW, BH) else cls(*a[y, x], x, y) for x in range(BW)] for y in range(BH)])
+
+R = {r + s: render(r + s) for s in SUITS for r in RANKS}
+R['BACK'] = render('BACK')
+
+def piece(m, y0, y1, x0, x1):
+    """the ink of a card's region (black or red), cropped; returns (x, y, mask)"""
+    sub = (m[y0:y1, x0:x1] == 0) | (m[y0:y1, x0:x1] == 2)
+    ys, xs = np.nonzero(sub)
+    return x0 + xs.min(), y0 + ys.min(), sub[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+def biggest(m, y0, y1, x0, x1):
+    sub = (m[y0:y1, x0:x1] == 0) | (m[y0:y1, x0:x1] == 2)
+    lab, n = ndimage.label(sub)
+    k = max(range(1, n + 1), key=lambda i: (lab == i).sum())
+    ys, xs = np.nonzero(lab == k)
+    return lab[ys.min():ys.max() + 1, xs.min():xs.max() + 1] == k
+
+# the deck's pip layouts (centre x, y in 1/1000 of the card; 1 = upside down), measured on the spades
+def png(name): return np.array(Image.open(os.path.join(DECK, name + '.png')).convert('RGB')).astype(int)
+LAY = {}
+for n in range(2, 11):
+    m2 = png(f'{n}S').sum(2) < 380; m2[:, :140] = False; m2[:, -140:] = False
+    lab, k = ndimage.label(m2)
+    pts = []
+    for sl in ndimage.find_objects(lab):
+        if sl[0].stop - sl[0].start < 90: continue
+        sub = lab[sl] > 0
+        top = sub[: sub.shape[0] // 3].sum(); bot = sub[-sub.shape[0] // 3:].sum()
+        pts.append((round((sl[1].start + sl[1].stop) / 2 / 700 * 1000), round((sl[0].start + sl[0].stop) / 2 / 1017 * 1000), 1 if top > bot else 0))
+    pts.sort(key=lambda p: (p[1], p[0])); assert len(pts) == n, (n, len(pts))
+    LAY[n] = pts
+
+blob = bytearray()
+def put_bits(x, y, m):
+    off = len(blob); h, w = m.shape
+    blob.extend([x, y, w, h]); bits = n = 0
+    for yy in range(h):
+        for xx in range(w):
+            bits = bits << 1 | int(m[yy, xx]); n += 1
+            if n == 8: blob.append(bits); bits = n = 0
+    if n: blob.append(bits << (8 - n))
+    return off
+def put_half(m):                                    # rows 0 .. BH/2 - 1, 2 bits a pixel
+    off = len(blob); v = n = 0
+    for yy in range(BH // 2):
+        for xx in range(BW):
+            v = v << 2 | int(m[yy, xx]); n += 1
+            if n == 4: blob.append(v); v = n = 0
+    if n: blob.append(v << (2 * (4 - n)))
+    return off
+
+# ---- big pieces, cut from the renders
+GLY = [put_bits(*piece(R[r + 'S'], 1, 12, 1, 12)) for r in RANKS]               # the corner rank
+IPIP = [put_bits(*piece(R['2' + s], 12, 22, 1, 12)) for s in SUITS]             # the corner pip
+def centre_pip(s):                                                               # the 3's top pip, upright
+    x, y = LAY[3][0][0] * BW // 1000, LAY[3][0][1] * BH // 1000
+    return put_bits(0, 0, biggest(R['3' + s], y - 9, y + 9, x - 9, x + 9))
+CPIP = [centre_pip(s) for s in SUITS]
+ACE = [put_bits(0, 0, piece(R['AS'], 24, 68, 10, 54)[2] if s == 'S' else biggest(R['A' + s], 26, 66, 12, 52)) for s in SUITS]
+COURT = [put_half(R[r + s]) for s in SUITS for r in ('J', 'Q', 'K')]
+BACK = put_half(R['BACK'])
+
+# ---- small cards: a crisp index and a pip
+def index_glyph(r, target, fname='LiberationSansNarrow-Bold'):
     path = '/usr/share/fonts/truetype/liberation/%s.ttf' % fname
     for sz in range(6, 40):
         f = ImageFont.truetype(path, sz); b = f.getbbox('8')
@@ -30,156 +123,27 @@ def index_glyph(r, target, fname):
     im = Image.new('1', (40, target + 12), 0); d = ImageDraw.Draw(im); d.fontmode = '1'
     d.text((2, 3 - b[1]), r, font=f, fill=1)
     m = np.array(im).astype(bool)
-    if r == '10':                                                # close up the 1 and the 0 a little, like the deck
+    if r == '10':
         cols = np.nonzero(m.any(0))[0]; gaps = [c for c in range(cols[0], cols[-1]) if not m[:, c].any()]
         if len(gaps) > 1: m = np.delete(m, gaps[1:], axis=1)
-    return crop(m)
-
-def png(name): return np.array(Image.open(os.path.join(DECK, name + '.png')).convert('RGB')).astype(int)
-def ink(a, red=False):
-    k = a.sum(2) < 380
-    if red: k |= (a[:, :, 0] > 150) & (a[:, :, 1] < 110)
-    return k
-def crop(m):
     ys, xs = np.nonzero(m)
     return m[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-def comp_at(m, y0, y1, x0, x1, pick='largest'):
-    sub = m[y0:y1, x0:x1]
-    lab, n = ndimage.label(sub)
-    best = max(range(1, n + 1), key=lambda i: (lab == i).sum())
-    return crop(lab == best)
-
-# ---- the hi-res pieces
-GLY = {}
-for r in RANKS:
-    a = png(r + 'S'); m = ink(a)
-    m[:6, :] = False; m[:, :6] = False                          # the card's own outline
-    reg = m[14:128, 0:136]
-    GLY[r] = crop(reg)
-spade = comp_at(ink(png('3S')), 380, 640, 250, 450)
-heart = comp_at(ink(png('3H'), True), 380, 640, 250, 450)
-ace_s = comp_at(ink(png('AS')), 250, 800, 100, 600)              # the ornate ace (white lines inside)
-ace_s = crop(ink(png('AS'))[250:800, 100:600]) if ace_s.sum() < 1000 else ace_s
-def drawn(kind, h=400):
-    w = int(h * spade.shape[1] / spade.shape[0])
-    im = Image.new('L', (w, h), 0); d = ImageDraw.Draw(im)
-    if kind == 'D':
-        cx, cy = w / 2, h / 2; pts = []
-        import math
-        for t in range(0, 360, 3):                               # a diamond with gently curved sides
-            a = math.radians(t); c, s = math.cos(a), math.sin(a)
-            r = 1 / (abs(c) ** 0.86 + abs(s) ** 0.86) ** (1 / 0.86)
-            pts.append((cx + c * r * w * 0.42, cy + s * r * h * 0.5))
-        d.polygon(pts, fill=255)
-    else:                                                        # a club: three balls and a flared stem
-        R = w * 0.24
-        for (x, y) in ((0.5, 0.27), (0.25, 0.56), (0.75, 0.56)):
-            d.ellipse((x * w - R, y * h - R, x * w + R, y * h + R), fill=255)
-        d.polygon([(w * 0.47, h * 0.45), (w * 0.53, h * 0.45), (w * 0.60, h * 0.88), (w * 0.72, h * 0.99), (w * 0.28, h * 0.99), (w * 0.40, h * 0.88)], fill=255)
-    return np.array(im) > 127
-PIP = [spade, heart, drawn('D'), drawn('C')]                     # suit order: spades, hearts, diamonds, clubs
-
-def fit(m, h, w=None, thr=0.45):
-    """Reduce a hi-res mask to h rows (keeping its shape), by area."""
-    if w is None: w = max(1, round(m.shape[1] * h / m.shape[0]))
-    im = Image.fromarray((m * 255).astype(np.uint8)).resize((w, h), Image.BOX)
-    return np.array(im) / 255.0 >= thr
-
-# ---- pip layouts, measured from the deck (centre x, y in 1/1000 of the card, upside down)
-LAY = {}
-for n in range(2, 11):
-    m = ink(png(f'{n}S')); m[:260, :] = False; m[-260:, :] = False
-    m[:, :140] = False; m[:, -140:] = False                      # leave the corner indices out
-    m2 = ink(png(f'{n}S')); m2[:, :140] = False; m2[:, -140:] = False
-    lab, k = ndimage.label(m2)
-    pts = []
-    for sl in ndimage.find_objects(lab):
-        hh = sl[0].stop - sl[0].start
-        if hh < 90: continue
-        cy = (sl[0].start + sl[0].stop) / 2 / 1017; cx = (sl[1].start + sl[1].stop) / 2 / 700
-        sub = (lab[sl] > 0)
-        top = sub[: sub.shape[0] // 3].sum(); bot = sub[-sub.shape[0] // 3:].sum()
-        pts.append((round(cx * 1000), round(cy * 1000), 1 if top > bot else 0))   # a spade's point is up: more ink below
-    pts.sort(key=lambda p: (p[1], p[0]))
-    assert len(pts) == n, (n, len(pts))
-    LAY[n] = pts
-
-# ---- the court pictures, reduced like Card Time (black, white, red; blue as a checker)
-def classify(r, g, b, x, y):
-    lum = (r * 299 + g * 587 + b * 114) / 1000
-    if r > 110 and r > g * 1.6 and r > b * 1.6: return 2
-    if lum < 118: return 0
-    if b > r + 25 and b > g: return 0 if (x + y) & 1 else 1
-    if lum < 150 and (x + y) % 4 == 0: return 0
-    return 1
-FR = (92, 92, 608, 925)                                          # the court frame in the deck's 700 x 1017
-def court(name, w, h):
-    im = Image.open(os.path.join(DECK, name + '.png')).convert('RGB').crop((FR[0] + 3, FR[1] + 3, FR[2] - 2, FR[3] - 2)).resize((w, h), Image.LANCZOS)
-    a = np.array(im).astype(int)
-    return [[classify(*a[y, x], x, y) for x in range(w)] for y in range(h)]
-
-blob = bytearray()
-def put_bits(m):
-    off = len(blob); h, w = m.shape
-    blob.extend([w, h]); bits = 0; n = 0
-    for y in range(h):
-        for x in range(w):
-            bits = bits << 1 | int(m[y, x]); n += 1
-            if n == 8: blob.append(bits); bits = n = 0
-    if n: blob.append(bits << (8 - n))
-    return off
-def put_2bpp(rows):
-    off = len(blob); h = len(rows); w = len(rows[0])
-    blob.extend([w, h]); v = n = 0
-    for row in rows:
-        for c in row:
-            v = v << 2 | c; n += 1
-            if n == 4: blob.append(v); v = n = 0
-    if n: blob.append(v << (2 * (4 - n)))
-    return off
-
-def crown(kind, h=300):
-    w = int(h * 1.6); im = Image.new('L', (w, h), 0); d = ImageDraw.Draw(im)
-    if kind == 'K':                                              # three points with balls, a band
-        d.polygon([(0.06 * w, 0.62 * h), (0.10 * w, 0.18 * h), (0.30 * w, 0.48 * h), (0.5 * w, 0.08 * h), (0.70 * w, 0.48 * h), (0.90 * w, 0.18 * h), (0.94 * w, 0.62 * h)], fill=255)
-        for x, y in ((0.10, 0.12), (0.5, 0.04), (0.90, 0.12)): d.ellipse(((x - 0.06) * w, (y - 0.0) * h - 0.06 * w, (x + 0.06) * w, y * h + 0.06 * w), fill=255)
-        d.rectangle((0.06 * w, 0.70 * h, 0.94 * w, 1.0 * h), fill=255)
-    elif kind == 'Q':                                            # a tiara: five points, a taller middle, a band
-        pts = [(0.04 * w, 0.66 * h)]
-        for i, x in enumerate((0.04, 0.27, 0.5, 0.73, 0.96)):
-            pts += [(x * w, (0.0 if i == 2 else 0.26) * h)]
-            if i < 4: pts += [((x + 0.115) * w, 0.56 * h)]
-        pts += [(0.96 * w, 0.66 * h)]
-        d.polygon(pts, fill=255); d.rectangle((0.04 * w, 0.74 * h, 0.96 * w, 1.0 * h), fill=255)
-    else:                                                        # J: a soft cap with a feather
-        d.chord((0.08 * w, 0.18 * h, 0.80 * w, 1.25 * h), 180, 360, fill=255)
-        d.rectangle((0.02 * w, 0.72 * h, 0.86 * w, 1.0 * h), fill=255)
-        d.polygon([(0.62 * w, 0.3 * h), (0.98 * w, 0.0 * h), (0.86 * w, 0.42 * h), (0.70 * w, 0.52 * h)], fill=255)
-    return np.array(im) > 127
-CRN = {r: crown(r) for r in 'JQK'}
-G, IP, CP, AP, CT = [], [], [], [], []
-for (w, h) in SIZES:
-    gh, ph, cph, aph = P[h]
-    G.append([put_bits(index_glyph(r, gh, IDXF[h])) for r in RANKS])
-    IP.append([put_bits(fit(PIP[s], ph, thr=0.35)) for s in range(4)])
-    if cph:
-        CP.append([put_bits(fit(PIP[s], cph)) for s in range(4)])
-        AP.append([put_bits(fit(ace_s if s == 0 and h >= 88 else PIP[s], aph, thr=0.5)) for s in range(4)])
-        fh = round((FR[3] - FR[1]) / 1017 * h); half = fh // 2
-        ch = max(5, half * 30 // 100); bh = max(8, half * 50 // 100)
-        CT.append([put_bits(fit(CRN[r], ch, thr=0.4)) for r in 'JQK'] + [put_bits(fit(GLY[r], bh, thr=0.3)) for r in 'JQK'])
-    else:
-        CP.append([0xFFFF] * 4); AP.append([0xFFFF] * 4); CT.append([0xFFFF] * 6)
+def small_pip(s, h=5):
+    a = png('A' + s); m = (a.sum(2) < 380) | ((a[:, :, 0] > 150) & (a[:, :, 1] < 110))
+    m[:300, :] = False; m[-300:, :] = False; m[:, :150] = False; m[:, -150:] = False
+    ys, xs = np.nonzero(m); m = m[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    im = Image.fromarray((m * 255).astype(np.uint8)).resize((max(1, round(m.shape[1] * h / m.shape[0])), h), Image.BOX)
+    return np.array(im) >= 100
+SGLY = [put_bits(0, 0, index_glyph(r, 7)) for r in RANKS]
+SPIP = [put_bits(0, 0, small_pip(s)) for s in SUITS]
 
 with open(OUT, 'w') as f:
     f.write('// made by cardtime/export_games.py from the public-domain deck Card Time uses (Byron Knoll)\n')
-    f.write('#define GC_N %d\n' % len(SIZES))
-    f.write('static const uint8_t GC_W[GC_N] = {%s}, GC_H[GC_N] = {%s};\n' % (','.join(str(s[0]) for s in SIZES), ','.join(str(s[1]) for s in SIZES)))
-    f.write('static const uint16_t GC_FX[GC_N] = {%s};   // the court frame: left, top in px (x and y from the deck)\n' % ','.join(str(round(FR[0] / 700 * w)) for (w, h) in SIZES))
-    f.write('static const uint16_t GC_FY[GC_N] = {%s};\n' % ','.join(str(round(FR[1] / 1017 * h)) for (w, h) in SIZES))
-    def arr(name, A, n):
-        f.write('static const uint16_t %s[GC_N][%d] = {%s};\n' % (name, n, ','.join('{' + ','.join(str(v) for v in row) + '}' for row in A)))
-    arr('GC_GLY', G, 13); arr('GC_IPIP', IP, 4); arr('GC_CPIP', CP, 4); arr('GC_ACE', AP, 4); arr('GC_CRT', CT, 6)
+    f.write('#define GC_BW %d\n#define GC_BH %d\n#define GC_SW %d\n#define GC_SH %d\n' % (BW, BH, SW, SH))
+    f.write('// pieces: x, y, w, h, then 1 bit a pixel; halves: %d x %d rows, 2 bits a pixel (0 K, 1 white, 2 red, 3 outside)\n' % (BW, BH // 2))
+    for name, v in (('GC_GLY', GLY), ('GC_IPIP', IPIP), ('GC_CPIP', CPIP), ('GC_ACE', ACE), ('GC_COURT', COURT), ('GC_SGLY', SGLY), ('GC_SPIP', SPIP)):
+        f.write('static const uint16_t %s[%d] = {%s};\n' % (name, len(v), ','.join(map(str, v))))
+    f.write('#define GC_BACK %d\n' % BACK)
     f.write('static const int16_t GC_LAY[9][10][3] = {%s};   // ranks 2..10: x, y (1/1000), upside down\n' % ','.join(
         '{' + ','.join('{%d,%d,%d}' % p for p in LAY[n]) + '}' for n in range(2, 11)))
     f.write('static const uint8_t GC_BLOB[%d] = {\n' % len(blob))
