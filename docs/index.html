@@ -16,33 +16,42 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 14px
 #title{display:block;width:100%;aspect-ratio:600/124;margin:18px 0 2px}
 .sub{font:500 11px var(--mono);letter-spacing:.2em;color:#8d918a;text-transform:uppercase;display:flex;justify-content:space-between;margin:0 2px}
 .sub b{color:var(--red);font-weight:600}
-/* ---------------- the watch: an F-84W-style resin case on its strap */
-.stage{perspective:1000px;margin:6px 0 0;display:flex;justify-content:center}
-.watch{position:relative;width:min(100%,400px);transform-style:preserve-3d;transition:transform .3s cubic-bezier(.2,.8,.2,1.3)}
-.strap{margin:0 auto;width:52%;height:92px;background:repeating-linear-gradient(180deg,#141617 0 9px,#0e1011 9px 11px);box-shadow:inset 6px 0 10px #000a,inset -6px 0 10px #000a}
-.strap.t{border-radius:10px 10px 0 0;clip-path:polygon(6% 0,94% 0,100% 100%,0 100%)}
-.strap.b{border-radius:0 0 10px 10px;clip-path:polygon(0 0,100% 0,94% 100%,6% 100%)}
-.case{position:relative;padding:20px 30px 22px;background:linear-gradient(165deg,#2c2f31 0%,#17191a 40%,#0c0d0e 100%);clip-path:polygon(9% 0,91% 0,100% 13%,100% 87%,91% 100%,9% 100%,0 87%,0 13%);box-shadow:inset 0 2px 0 #ffffff14}
-.case:before{content:"";position:absolute;inset:7px;clip-path:polygon(8.5% 0,91.5% 0,100% 12%,100% 88%,91.5% 100%,8.5% 100%,0 88%,0 12%);background:linear-gradient(180deg,#121414,#0a0b0b);z-index:0}
-.face{position:relative;z-index:1;border:2px solid var(--blue);border-radius:6px;padding:9px 12px 8px;transform:translateZ(10px)}
-.face .row{display:flex;justify-content:space-between;align-items:baseline}
-.brand{font:700 21px/1 var(--sans);letter-spacing:.16em;color:#f0f0ea}
-.model{font:700 15px/1 var(--sans);letter-spacing:.08em;color:#f0f0ea;font-style:italic}
-.small{font:600 9px/1 var(--sans);letter-spacing:.2em;color:#cfd1ca;text-transform:uppercase;margin:7px 0 6px;display:flex;justify-content:space-between;align-items:center}
-.small .lith{font-style:italic;letter-spacing:.06em;font-size:10px;text-transform:none}
-.small .ticks{display:flex;gap:2px}.small .ticks i{display:block;width:3px;height:6px;background:#cfd1ca}
-.win{position:relative;background:#0a0b0b;border-radius:3px;padding:5px;margin:0 6px}
-.win canvas{display:block;width:100%;aspect-ratio:131/71;image-rendering:pixelated;border-radius:2px;background:#d6d8cc;cursor:pointer;touch-action:pan-y}
-#glare{position:absolute;inset:0;border-radius:3px;background:linear-gradient(115deg,#ffffff2a 0%,#fff0 35%,#fff0 70%,#ffffff12 100%);pointer-events:none;transition:background-position .3s}
-.wr{font:700 11px/1 var(--sans);letter-spacing:.22em;color:var(--green);text-align:center;margin:8px 0 6px}
-.chrono{font:600 9.5px/1 var(--sans);letter-spacing:.26em;color:#cfd1ca;text-align:center;border-top:1px solid #3a78d855;padding-top:6px}
-.lab{position:absolute;z-index:2;font:700 8.5px/1 var(--sans);letter-spacing:.2em;color:#cfd1ca;writing-mode:vertical-rl;text-transform:uppercase}
-.lab.l1{left:13px;top:34%;transform:rotate(180deg)}.lab.l2{left:13px;bottom:24%;transform:rotate(180deg)}.lab.r1{right:13px;bottom:24%}
-.lab i{font-style:normal;color:var(--red)}
-.push{position:absolute;z-index:0;width:16px;height:34px;border:0;border-radius:5px;background:linear-gradient(90deg,#4b4f52,#1e2021 70%);box-shadow:0 2px 4px #000a;cursor:pointer;transition:transform .08s}
-.push:active{transform:translateX(3px)}.push.r:active{transform:translateX(-3px)}
-.cw{position:relative}.push.l{left:-9px}.push.r{right:-9px}
-#bL{top:31%}#bM{bottom:22%}#bA{bottom:22%}
+/* ---------------- the watch: an F-84W-style case (resin, ribbed shoulders, blue ring, silver pushers) */
+.stage{perspective:1100px;margin:4px 0 0;display:flex;justify-content:center}
+.watch{position:relative;width:min(100%,390px);transform-style:preserve-3d;transition:transform .3s cubic-bezier(.2,.8,.2,1.3)}
+.strap{position:relative;margin:0 auto;width:50%;height:84px;background:repeating-linear-gradient(180deg,#141617 0 7px,#0b0c0d 7px 8.5px);box-shadow:inset 8px 0 10px #000b,inset -8px 0 10px #000b}
+.strap.t{border-radius:12px 12px 0 0}.strap.b{border-radius:0 0 12px 12px}
+.strap .keeper{position:absolute;left:-5%;right:-5%;height:38px;border-radius:7px;background:linear-gradient(#1b1d1e,#0e0f10);box-shadow:0 2px 4px #000c,inset 0 1px 0 #ffffff12}
+.strap.t .keeper{bottom:6px}.strap.b .keeper{top:6px}
+.cw{position:relative}
+.case{position:relative;aspect-ratio:1/1.02;padding:15% 8.5% 13%;
+  background:repeating-linear-gradient(180deg,#0000 0 5px,#00000066 5px 6.5px),linear-gradient(90deg,#141617 0%,#25282a 20%,#1d2021 50%,#25282a 80%,#141617 100%);
+  clip-path:polygon(25% 0,75% 0,100% 19%,100% 80%,91% 100%,9% 100%,0 80%,0 19%);filter:drop-shadow(0 20px 30px #000)}
+.ring{height:100%;background:linear-gradient(160deg,#3d6fd0,#2348a2 60%,#1b3a86);clip-path:polygon(9% 0,91% 0,100% 11%,100% 91%,94% 100%,6% 100%,0 91%,0 11%);padding:2.2%;transform:translateZ(8px)}
+.silver{height:100%;background:#c9cbc6;clip-path:inherit;padding:2px}
+.dial{position:relative;height:100%;background:#0b0c0c;clip-path:polygon(8% 0,92% 0,100% 11%,100% 91%,94% 100%,6% 100%,0 91%,0 11%);padding:5% 4.5% 4%;display:flex;flex-direction:column}
+.dial .row{display:flex;justify-content:space-between;align-items:center;padding:0 4%}
+.brand{font:700 clamp(15px,5vw,21px)/1 var(--sans);letter-spacing:.08em;color:#f4f4ef}
+.model{font:700 clamp(12px,4vw,17px)/1 var(--sans);letter-spacing:.04em;color:#f4f4ef}
+.rl{height:1px;background:#b23a35;margin:5px 0}
+.gold{color:#d4b44a;font:500 clamp(10px,3.2vw,13px)/1 var(--sans);letter-spacing:.02em}
+.sig{display:flex;align-items:center;gap:2px;color:#d4b44a;font:700 11px/1 var(--sans)}
+.sig i{display:block;width:2px;height:9px;background:#d4b44a;border-radius:1px}.sig b{display:block;width:8px;height:8px;border-radius:50%;background:#d4b44a;margin:0 2px}
+.mid{position:relative;flex:1;display:flex;align-items:center;justify-content:center;margin:6px 0}
+.win{position:relative;width:82%;border:2px solid #c9cbc6;border-radius:10px;padding:5px;background:#0a0b0b}
+.win canvas{display:block;width:100%;aspect-ratio:131/71;image-rendering:pixelated;border-radius:4px;background:#d6d8cc;cursor:pointer;touch-action:pan-y}
+#glare{position:absolute;inset:0;border-radius:8px;background:linear-gradient(115deg,#ffffff2a 0%,#fff0 35%,#fff0 70%,#ffffff12 100%);pointer-events:none}
+.lab{position:absolute;font:600 clamp(7px,2.3vw,9px)/1 var(--sans);letter-spacing:.08em;color:#e8e9e3;writing-mode:vertical-rl;transform:rotate(180deg)}
+.lab.l1{left:1%;top:14%}.lab.l2{left:1%;bottom:10%}.lab.r1{right:1%;bottom:10%;transform:none}
+.sq{position:absolute;width:5px;height:5px;background:#e8e9e3}
+.sq.a{left:2%;top:2%}.sq.b{left:2%;bottom:2%}.sq.c{right:2%;bottom:2%}.sq.d{right:2%;top:2%}
+.wr{font:700 clamp(10px,3.3vw,13px)/1 var(--sans);letter-spacing:.06em;color:#4fb36a;text-align:center}
+.chrono{text-align:center;margin-top:1px}
+.push{position:absolute;z-index:0;width:17px;height:15px;border:0;border-radius:3px;background:linear-gradient(180deg,#e9ebe8,#9da19f 45%,#6d7170 60%,#cfd2cf);box-shadow:0 2px 3px #000b;cursor:pointer;transition:transform .08s}
+.push:before{content:"";position:absolute;top:2px;bottom:2px;width:5px;background:#3b3e3f;border-radius:2px}
+.push.l{left:-11px}.push.l:before{right:-1px}.push.r{right:-11px}.push.r:before{left:-1px}
+.push:active{transform:translateX(4px)}.push.r:active{transform:translateX(-4px)}
+#bL{top:38%}#bM{top:61%}#bA{top:63%}
 /* ---------------- face name + rail */
 .now{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px}
 .now b{font:700 19px var(--sans);letter-spacing:.14em}
@@ -68,23 +77,26 @@ footer a{color:#9a9e96}
 <div class="sub"><span>31 faces · try them</span><b>live</b></div>
 
 <div class="stage"><div class="watch" id="watch">
-  <div class="strap t"></div>
+  <div class="strap t"><i class="keeper"></i></div>
   <div class="cw">
-  <button class="push l" id="bL" aria-label="LIGHT"></button>
-  <button class="push l" id="bM" aria-label="MODE"></button>
-  <button class="push r" id="bA" aria-label="24HR"></button>
-  <div class="case">
-    <div class="lab l1">Light</div><div class="lab l2">Mode</div><div class="lab r1">12<i>/</i>24H</div>
-    <div class="face">
+    <button class="push l" id="bL" aria-label="LIGHT"></button>
+    <button class="push l" id="bM" aria-label="MODE"></button>
+    <button class="push r" id="bA" aria-label="24HR"></button>
+    <div class="case"><div class="ring"><div class="silver"><div class="dial">
       <div class="row"><span class="brand">OLLEE</span><span class="model">MIP-31</span></div>
-      <div class="small"><span class="lith">Memory in pixel</span><span class="ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
-      <div class="win"><canvas id="cv" width="131" height="71"></canvas><div id="glare"></div></div>
-      <div class="wr">WATER RESIST · 8 COLOUR</div>
-      <div class="chrono">BLUETOOTH · CHRONOGRAPH</div>
-    </div>
+      <div class="rl"></div>
+      <div class="row"><span class="gold">Memory in pixel</span><span class="sig"><i></i><i></i><i></i><b></b><i></i><i></i><i></i></span></div>
+      <div class="mid">
+        <span class="sq a"></span><span class="sq b"></span><span class="sq c"></span><span class="sq d"></span>
+        <div class="lab l1">LIGHT</div><div class="lab l2">MODE</div><div class="lab r1">12·24H</div>
+        <div class="win"><canvas id="cv" width="131" height="71"></canvas><div id="glare"></div></div>
+      </div>
+      <div class="wr">WATER RESIST</div>
+      <div class="rl"></div>
+      <div class="gold chrono">BLUETOOTH CHRONOGRAPH</div>
+    </div></div></div></div>
   </div>
-  </div>
-  <div class="strap b"></div>
+  <div class="strap b"><i class="keeper"></i></div>
 </div></div>
 
 <div class="now"><b id="nm">…</b><span id="pos"></span></div>
