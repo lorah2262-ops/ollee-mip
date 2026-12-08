@@ -16,15 +16,31 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 14px
 #title{display:block;width:100%;aspect-ratio:600/124;margin:18px 0 2px}
 .sub{font:500 11px var(--mono);letter-spacing:.2em;color:#8d918a;text-transform:uppercase;display:flex;justify-content:space-between;margin:0 2px}
 .sub b{color:var(--red);font-weight:600}
-/* ---------------- the watch: drawn after a real F-84W (photo proportions), the live screen set into it */
-.stage{perspective:1200px;margin:0 0 0;display:flex;justify-content:center}
-.watch{position:relative;width:min(100%,420px);aspect-ratio:1000/1440;transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.8,.2,1.2);filter:drop-shadow(0 30px 34px #000d)}
-.watch svg{position:absolute;inset:0;width:100%;height:100%}
-.watch canvas{position:absolute;left:26.6%;top:40.42%;width:48.8%;height:18.33%;image-rendering:pixelated;border-radius:2.4%/4.5%;cursor:pointer;touch-action:pan-y;background:#d6d8cc}
-#glare{position:absolute;left:26.6%;top:40.42%;width:48.8%;height:18.33%;border-radius:2.4%/4.5%;pointer-events:none;background:linear-gradient(115deg,#ffffff26 0%,#fff0 38%,#fff0 72%,#ffffff10 100%);box-shadow:inset 0 3px 6px #0006}
-.push{position:absolute;border:0;background:transparent;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
-#bL{left:0;top:38.5%;width:14%;height:7%}#bM{left:0;top:52.6%;width:14%;height:7%}#bA{right:0;top:52.6%;width:14%;height:7%}
-.pg{transition:transform .08s}.pg.dn{transform:translateX(14px)}.pg.r.dn{transform:translateX(-14px)}
+/* ---------------- the bare MIP panel, floating: glass, its flex tail, a loupe that shows the real subpixels */
+.stage{position:relative;perspective:1100px;padding:22px 0 8px}
+.hint{margin-top:8px;text-align:center;font:500 10.5px var(--mono);letter-spacing:.2em;color:#7d817a;text-transform:uppercase}
+.watch{position:relative;width:min(78%,360px);margin:0 auto 0 4%;transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.8,.2,1.2)}
+.glass{position:relative;padding:5.5% 4.5% 6.5%;border-radius:7px;background:linear-gradient(160deg,#25292c,#121416 45%,#0b0c0d);
+  box-shadow:inset 0 0 0 1px #ffffff1f,inset 0 1px 0 #ffffff33,0 1px 0 #3b4044,0 2px 0 #2c3033,0 3px 0 #202426,0 4px 0 #17191b,0 40px 50px -10px #000e;transform:translateZ(20px)}
+.glass:before{content:"";position:absolute;inset:3.2% 2.6% 4%;border-radius:4px;background:#050606;box-shadow:inset 0 0 0 1px #ffffff12}
+.glass canvas{position:relative;display:block;width:100%;aspect-ratio:131/71;image-rendering:pixelated;background:#d6d8cc;cursor:crosshair;touch-action:none;border-radius:1px}
+#glare{position:absolute;inset:0;border-radius:7px;pointer-events:none;background:linear-gradient(118deg,#ffffff00 20%,#ffffff2e 33%,#ffffff00 46%,#ffffff00 70%,#ffffff14 82%,#ffffff00 92%);background-size:220% 100%;background-position:50% 0;mix-blend-mode:screen;transition:background-position .35s}
+.flex{position:absolute;left:100%;top:22%;width:32%;transform:translateZ(14px);filter:drop-shadow(0 18px 14px #000c)}
+.mark{position:absolute;left:5.5%;bottom:1.6%;font:600 7.5px var(--mono);letter-spacing:.18em;color:#6a6f6c}
+.floor{position:absolute;left:8%;right:-10%;bottom:-36px;height:40px;border-radius:50%;background:radial-gradient(closest-side,#000c,#0000);filter:blur(6px)}
+#loupe{position:absolute;width:156px;height:156px;border-radius:50%;pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .15s,transform .18s cubic-bezier(.2,.8,.2,1.4);z-index:5;
+  box-shadow:0 0 0 3px #e8e9e3,0 0 0 5px #0b0c0c,0 18px 30px #000c;overflow:hidden}
+#loupe.on{opacity:1;transform:scale(1)}
+#loupe:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 26%,#ffffff40,#fff0 38%);box-shadow:inset 0 0 18px #000a}
+.spec{display:flex;justify-content:space-between;gap:8px;margin:44px 2px 0;font:500 10px var(--mono);letter-spacing:.16em;color:#8d918a;text-transform:uppercase;border-top:1px dashed #2c2f30;padding-top:9px}
+.spec b{color:#e8e9e3;font-weight:600}
+.keysrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 0}
+.tact{position:relative;border:0;border-radius:12px;padding:12px 6px 10px;cursor:pointer;background:linear-gradient(#2a2e30,#17191a);box-shadow:0 4px 0 #050606,inset 0 1px 0 #ffffff1c;color:#e8e9e3;font:700 13px var(--sans);letter-spacing:.16em;transition:transform .06s,box-shadow .06s}
+.tact:before{content:"";display:block;width:18px;height:18px;margin:0 auto 6px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#5a5f62,#202325 70%);box-shadow:0 0 0 3px #0e0f10,0 0 0 4px #3a3e40}
+.tact small{display:block;font:600 9.5px var(--sans);letter-spacing:.14em;color:#8d918a;margin-top:2px}
+.tact:active{transform:translateY(3px);box-shadow:0 1px 0 #050606,inset 0 1px 0 #ffffff1c}
+.tact.m:before{background:radial-gradient(circle at 40% 35%,#6d97f0,#2346a0 70%)}
+.tact.a:before{background:radial-gradient(circle at 40% 35%,#f07a6d,#a0302a 70%)}
 /* ---------------- face name + rail */
 .now{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px}
 .now b{font:700 19px var(--sans);letter-spacing:.14em}
@@ -49,69 +65,36 @@ footer a{color:#9a9e96}
 <canvas id="title" width="600" height="124"></canvas>
 <div class="sub"><span>31 faces · try them</span><b>live</b></div>
 
-<div class="stage"><div class="watch" id="watch">
-<svg viewBox="330 430 1000 1440" aria-hidden="true">
- <defs>
-  <linearGradient id="strapG" x1="0" x2="1"><stop offset="0" stop-color="#0a0b0c"/><stop offset=".18" stop-color="#1b1d1f"/><stop offset=".5" stop-color="#232628"/><stop offset=".82" stop-color="#1b1d1f"/><stop offset="1" stop-color="#0a0b0c"/></linearGradient>
-  <pattern id="strapRib" width="40" height="22" patternUnits="userSpaceOnUse"><rect width="40" height="22" fill="none"/><rect y="17" width="40" height="3" fill="#000" opacity=".55"/><rect y="20" width="40" height="1.5" fill="#fff" opacity=".05"/></pattern>
-  <linearGradient id="resin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2e30"/><stop offset=".2" stop-color="#1c1f20"/><stop offset=".8" stop-color="#141617"/><stop offset="1" stop-color="#0b0c0d"/></linearGradient>
-  <linearGradient id="resinSide" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".12" stop-color="#000" stop-opacity="0"/><stop offset=".88" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient>
-  <pattern id="caseRib" width="40" height="13" patternUnits="userSpaceOnUse"><rect y="9" width="40" height="2.2" fill="#000" opacity=".6"/><rect y="11.2" width="40" height="1.2" fill="#fff" opacity=".07"/></pattern>
-  <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a8ae6"/><stop offset=".45" stop-color="#2853b6"/><stop offset="1" stop-color="#173a8a"/></linearGradient>
-  <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f3f1"/><stop offset=".35" stop-color="#b9bcba"/><stop offset=".55" stop-color="#6f7372"/><stop offset=".8" stop-color="#c9ccc9"/><stop offset="1" stop-color="#8a8e8c"/></linearGradient>
-  <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient>
-  <clipPath id="caseClip"><path id="caseP" d="M604 772 L1076 772 Q1092 772 1104 784 L1230 918 Q1250 940 1250 970 L1250 1430 Q1250 1450 1236 1466 L1150 1590 Q1138 1606 1118 1606 L562 1606 Q542 1606 530 1590 L444 1466 Q430 1450 430 1430 L430 970 Q430 940 450 918 L576 784 Q588 772 604 772 Z"/></clipPath>
-  <path id="ringP" d="M548 832 L1132 832 Q1150 832 1162 845 L1198 884 Q1210 897 1210 915 L1210 1386 Q1210 1404 1198 1417 L1160 1455 Q1148 1468 1130 1468 L550 1468 Q532 1468 520 1455 L482 1417 Q470 1404 470 1386 L470 915 Q470 897 482 884 L518 845 Q530 832 548 832 Z"/>
-  <clipPath id="ringClip"><use href="#ringP"/></clipPath>
- </defs>
- <!-- straps -->
- <path d="M585 430 L1095 430 L1104 790 L576 790 Z" fill="url(#strapG)"/><path d="M585 430 L1095 430 L1104 790 L576 790 Z" fill="url(#strapRib)"/>
- <path d="M576 1590 L1104 1590 L1095 1870 L585 1870 Z" fill="url(#strapG)"/><path d="M576 1590 L1104 1590 L1095 1870 L585 1870 Z" fill="url(#strapRib)"/>
- <rect x="586" y="660" width="508" height="92" rx="18" fill="#151718"/><rect x="586" y="660" width="508" height="92" rx="18" fill="url(#strapG)" opacity=".7"/><rect x="590" y="663" width="500" height="3" rx="1.5" fill="#fff" opacity=".08"/>
- <rect x="586" y="1628" width="508" height="92" rx="18" fill="#151718"/><rect x="586" y="1628" width="508" height="92" rx="18" fill="url(#strapG)" opacity=".7"/><rect x="590" y="1631" width="500" height="3" rx="1.5" fill="#fff" opacity=".08"/>
- <!-- pushers -->
- <g class="pg" id="pgL"><rect x="370" y="1018" width="68" height="40" rx="9" fill="url(#metal)"/><rect x="420" y="1012" width="18" height="52" rx="5" fill="#2a2c2d"/></g>
- <g class="pg" id="pgM"><rect x="370" y="1222" width="68" height="40" rx="9" fill="url(#metal)"/><rect x="420" y="1216" width="18" height="52" rx="5" fill="#2a2c2d"/></g>
- <g class="pg r" id="pgA"><rect x="1242" y="1222" width="68" height="40" rx="9" fill="url(#metal)"/><rect x="1242" y="1216" width="18" height="52" rx="5" fill="#2a2c2d"/></g>
- <!-- case -->
- <use href="#caseP" fill="url(#resin)"/>
- <g clip-path="url(#caseClip)"><rect x="420" y="760" width="840" height="860" fill="url(#caseRib)"/><rect x="420" y="760" width="840" height="860" fill="url(#resinSide)"/></g>
- <use href="#caseP" fill="none" stroke="#3a3e40" stroke-width="3"/>
- <path d="M604 774 L1076 774 Q1090 774 1102 786 L1226 920" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="3"/>
- <!-- the blue ring, the silver line, the dial -->
- <use href="#ringP" fill="#060707" transform="translate(0 6)" opacity=".8"/>
- <use href="#ringP" fill="url(#blue)"/>
- <path d="M552 836 L1128 836" stroke="#a9c4ff" stroke-opacity=".5" stroke-width="3"/>
- <g transform="translate(840 1150) scale(.955 .94) translate(-840 -1150)"><use href="#ringP" fill="#d9dbd6"/></g>
- <g transform="translate(840 1150) scale(.948 .932) translate(-840 -1150)"><use href="#ringP" fill="#0a0b0b"/></g>
- <g font-family="'Helvetica Neue',Arial,sans-serif">
-  <text x="560" y="910" font-size="48" font-weight="800" fill="#f3f3ee" letter-spacing="2">OLLEE</text>
-  <text x="1120" y="910" font-size="40" font-weight="800" fill="#f3f3ee" text-anchor="end" font-style="italic">MIP-31</text>
-  <rect x="540" y="932" width="600" height="3" fill="#b8423a"/>
-  <text x="575" y="980" font-size="31" fill="#d8b64c">Memory in pixel</text>
-  <g fill="#d8b64c"><rect x="1018" y="956" width="4" height="22"/><rect x="1027" y="956" width="4" height="22"/><rect x="1036" y="956" width="4" height="22"/><circle cx="1056" cy="967" r="9"/><rect x="1072" y="956" width="4" height="22"/><rect x="1081" y="956" width="4" height="22"/><rect x="1090" y="956" width="4" height="22"/></g>
-  <rect x="553" y="1006" width="11" height="11" fill="#e8e9e3"/><rect x="1116" y="1006" width="11" height="11" fill="#e8e9e3"/><rect x="553" y="1284" width="11" height="11" fill="#e8e9e3"/><rect x="1116" y="1284" width="11" height="11" fill="#e8e9e3"/>
-  <text transform="translate(566 1100) rotate(-90)" font-size="21" fill="#e8e9e3" text-anchor="middle" letter-spacing="2">LIGHT</text>
-  <text transform="translate(566 1220) rotate(-90)" font-size="21" fill="#e8e9e3" text-anchor="middle" letter-spacing="2">MODE</text>
-  <text transform="translate(1114 1220) rotate(90)" font-size="21" fill="#e8e9e3" text-anchor="middle" letter-spacing="1">12·24H</text>
-  <rect x="584" y="1000" width="512" height="288" rx="28" fill="#060707" stroke="#d9dbd6" stroke-width="5"/>
-  <text x="840" y="1340" font-size="33" font-weight="800" fill="#4fb56b" text-anchor="middle" letter-spacing="1.5">WATER RESIST</text>
-  <rect x="540" y="1360" width="600" height="3" fill="#b8423a"/>
-  <text x="840" y="1405" font-size="31" fill="#d8b64c" text-anchor="middle" letter-spacing="1.2">BLUETOOTH  CHRONOGRAPH</text>
- </g>
- <use href="#ringP" fill="url(#sheen)"/>
-</svg>
-<canvas id="cv" width="131" height="71"></canvas><div id="glare"></div>
-<button class="push" id="bL" aria-label="LIGHT"></button><button class="push" id="bM" aria-label="MODE"></button><button class="push" id="bA" aria-label="24HR"></button>
-</div></div>
+<div class="stage" id="stage">
+  <div class="watch" id="watch">
+    <div class="glass"><canvas id="cv" width="131" height="71"></canvas><div class="mark">LPM009M360A</div><div id="glare"></div></div>
+    <svg class="flex" viewBox="0 0 120 150" aria-hidden="true">
+      <defs><linearGradient id="fpc" x1="0" x2="1"><stop offset="0" stop-color="#b8730f"/><stop offset=".5" stop-color="#e0a22a"/><stop offset="1" stop-color="#c7861a"/></linearGradient>
+      <linearGradient id="au" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4b8"/><stop offset=".5" stop-color="#e2b23c"/><stop offset="1" stop-color="#a87a17"/></linearGradient></defs>
+      <path d="M0 18 L28 18 Q40 18 46 30 L58 58 Q62 66 72 66 L112 66 Q118 66 118 72 L118 112 Q118 118 112 118 L72 118 Q62 118 58 126 L48 144 Q46 148 40 148 L0 148 Z" fill="url(#fpc)" opacity=".92"/>
+      <circle cx="20" cy="48" r="9" fill="#7a4d0a"/><circle cx="20" cy="48" r="5" fill="#0b0c0c"/>
+      <circle cx="20" cy="118" r="9" fill="#7a4d0a"/><circle cx="20" cy="118" r="5" fill="#0b0c0c"/>
+      <g stroke="#f6c96a" stroke-width="1.6" fill="none" opacity=".85">
+        <path d="M2 74 Q40 74 52 74 L84 76"/><path d="M2 79 Q40 79 52 80 L84 82"/><path d="M2 84 Q40 85 52 86 L84 88"/><path d="M2 89 Q40 90 52 92 L84 94"/>
+        <path d="M2 94 Q40 96 52 98 L84 100"/><path d="M2 99 Q40 101 52 104 L84 106"/><path d="M2 104 Q40 107 52 110 L84 112"/>
+      </g>
+      <g fill="url(#au)"><rect x="86" y="70" width="30" height="4" rx="1"/><rect x="86" y="76" width="30" height="4" rx="1"/><rect x="86" y="82" width="30" height="4" rx="1"/><rect x="86" y="88" width="30" height="4" rx="1"/><rect x="86" y="94" width="30" height="4" rx="1"/><rect x="86" y="100" width="30" height="4" rx="1"/><rect x="86" y="106" width="30" height="4" rx="1"/><rect x="86" y="112" width="30" height="4" rx="1"/></g>
+      <text x="8" y="140" font-family="monospace" font-size="8" fill="#6b4208">A055 0892</text>
+    </svg>
+    <div class="floor"></div>
+  </div>
+  <div id="loupe"><canvas id="lc" width="312" height="312" style="width:100%;height:100%"></canvas></div>
+  <div class="spec"><span><b>JDI LPM009M360A</b></span><span>72 × 144</span><span>8 colour</span><span>no backlight</span></div>
+  <div class="hint">↑ hold the screen to see its pixels</div>
+  <div class="keysrow">
+    <button class="tact" id="bL">LIGHT<small>face button</small></button>
+    <button class="tact m" id="bM">MODE<small>next · hold back</small></button>
+    <button class="tact a" id="bA">24HR<small>12/24 · action</small></button>
+  </div>
+</div>
 
 <div class="now"><b id="nm">…</b><span id="pos"></span></div>
 <div class="rail" id="rail"></div>
-<div class="help">
-  <div><b>MODE</b>next face<br>hold: back</div>
-  <div><b>24HR</b>12/24 h, or the face's own action</div>
-  <div><b>LIGHT</b>the face's button (laps, games…)</div>
-</div>
 <a class="go" href="flash.html">Put it on your watch<small>flash over Bluetooth from Chrome</small></a>
 <footer>This is the watch's real face code (faces.c built as WebAssembly): what you see is what the watch draws · <a href="https://github.com/lorah2262-ops/ollee-mip">source</a></footer>
 </main>
@@ -181,8 +164,8 @@ const watchEl = $('watch');
 function tilt(x, y) {
   if (reduce) return;
   const r = watchEl.getBoundingClientRect(), ry = Math.max(-1, Math.min(1, (x - r.left - r.width / 2) / (innerWidth / 2))) * 14, rx = -Math.max(-1, Math.min(1, (y - r.top - r.height / 2) / (innerHeight / 2))) * 9;
-  watchEl.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-  $('glare').style.background = `linear-gradient(${115 + ry * 3}deg,#ffffff30 0%,#fff0 ${35 + rx}%,#fff0 70%,#ffffff12 100%)`;
+  watchEl.style.transform = `rotateX(${(rx + 8).toFixed(2)}deg) rotateY(${(ry - 14).toFixed(2)}deg) rotateZ(-2deg)`;
+  $('glare').style.backgroundPosition = `${50 + ry * 4}% 0`;
 }
 addEventListener('deviceorientation', e => { if (e.gamma == null || ptr.down) return; tilt(innerWidth / 2 + e.gamma * 12, innerHeight / 2 + (e.beta - 45) * 10); }, { passive: true });
 
@@ -233,9 +216,35 @@ function buildRail() {
   $('bL').onclick = () => { if (e.w_uiLight()) e.w_button(0); else { if (e.w_light) e.w_light(); if (e.w_lightTap) e.w_lightTap(); } frame(); };
   let x0 = null;
   $('cv').addEventListener('pointerdown', ev => { x0 = ev.clientX; });
-  $('cv').addEventListener('pointerup', ev => { if (x0 !== null && Math.abs(ev.clientX - x0) > 30) { if (ev.clientX < x0) e.w_button(1); else { const id = (e.w_face() + NAMES.length - 1) % NAMES.length; e.w_setFace(id); } frame(); } x0 = null; });
+  $('cv').addEventListener('pointerup', ev => { if (loupeUsed) { loupeUsed = false; x0 = null; return; } if (x0 !== null && Math.abs(ev.clientX - x0) > 30) { if (ev.clientX < x0) e.w_button(1); else { const id = (e.w_face() + NAMES.length - 1) % NAMES.length; e.w_setFace(id); } frame(); } x0 = null; });
 })().catch(err => { $('nm').textContent = 'Could not load: ' + err; });
-[['bL', 'pgL'], ['bM', 'pgM'], ['bA', 'pgA']].forEach(([b, g]) => { const el = document.getElementById(g); $(b).addEventListener('pointerdown', () => el.classList.add('dn')); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $(b).addEventListener(ev, () => el.classList.remove('dn'))); });
+// ---------------- the loupe: hold the screen and see the pixels as the MIP makes them (an R, G and B stripe each, on or off)
+const lc = $('lc'), lg = lc.getContext('2d'), loupe = $('loupe'), cvEl = $('cv');
+const SUB = [['#d8453a', '#2a1210'], ['#4fb05a', '#0f1f12'], ['#3a63d0', '#0e1426']];
+let lx = 0, ly = 0, lOn = false;
+function drawLoupe() {
+  if (!lOn || !e) return;
+  const f = new Uint8Array(e.memory.buffer, e.w_fb(), 144 * 72), Z = 18, n = Math.ceil(312 / Z) + 1;
+  lg.fillStyle = '#0a0b0b'; lg.fillRect(0, 0, 312, 312);
+  const cx = lx - (n >> 1), cy = ly - (n >> 1), ox = 156 - (lx - Math.floor(lx) + (n >> 1)) * Z, oy = 156 - (ly - Math.floor(ly) + (n >> 1)) * Z;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const X = Math.floor(cx) + i, Y = Math.floor(cy) + j; if (X < 0 || Y < 0 || X > 130 || Y > 70) continue;
+    const c = f[(Y + 1) * 144 + X + 2] & 7, bits = [c >> 2 & 1, c >> 1 & 1, c & 1], x0 = ox + i * Z, y0 = oy + j * Z;
+    for (let k = 0; k < 3; k++) { lg.fillStyle = SUB[k][bits[k] ? 0 : 1]; lg.fillRect(x0 + 1 + k * 5.4, y0 + 1, 4.6, Z - 3); }
+  }
+}
+function loupeAt(ev) {
+  const r = cvEl.getBoundingClientRect(), sr = $('stage').getBoundingClientRect();
+  lx = Math.max(0, Math.min(130.99, (ev.clientX - r.left) / r.width * 131)); ly = Math.max(0, Math.min(70.99, (ev.clientY - r.top) / r.height * 71));
+  loupe.style.left = (ev.clientX - sr.left - 78) + 'px'; loupe.style.top = (ev.clientY - sr.top - 190) + 'px';
+  drawLoupe();
+}
+let holdT = 0, loupeUsed = false;
+cvEl.addEventListener('pointerdown', ev => { cvEl.setPointerCapture(ev.pointerId); holdT = setTimeout(() => { lOn = true; loupeUsed = true; loupe.classList.add('on'); loupeAt(ev); }, 180); });
+cvEl.addEventListener('pointermove', ev => { if (lOn) loupeAt(ev); else if (ev.pointerType === 'mouse') { lOn = true; loupe.classList.add('on'); loupeAt(ev); } });
+const loupeOff = () => { clearTimeout(holdT); lOn = false; loupe.classList.remove('on'); };
+cvEl.addEventListener('pointerup', loupeOff); cvEl.addEventListener('pointercancel', loupeOff); cvEl.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') loupeOff(); });
+setInterval(drawLoupe, 250);
 resize();
 </script>
 </body></html>
