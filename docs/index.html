@@ -16,42 +16,15 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 14px
 #title{display:block;width:100%;aspect-ratio:600/124;margin:18px 0 2px}
 .sub{font:500 11px var(--mono);letter-spacing:.2em;color:#8d918a;text-transform:uppercase;display:flex;justify-content:space-between;margin:0 2px}
 .sub b{color:var(--red);font-weight:600}
-/* ---------------- the watch: an F-84W-style case (resin, ribbed shoulders, blue ring, silver pushers) */
-.stage{perspective:1100px;margin:4px 0 0;display:flex;justify-content:center}
-.watch{position:relative;width:min(100%,390px);transform-style:preserve-3d;transition:transform .3s cubic-bezier(.2,.8,.2,1.3)}
-.strap{position:relative;margin:0 auto;width:50%;height:84px;background:repeating-linear-gradient(180deg,#141617 0 7px,#0b0c0d 7px 8.5px);box-shadow:inset 8px 0 10px #000b,inset -8px 0 10px #000b}
-.strap.t{border-radius:12px 12px 0 0}.strap.b{border-radius:0 0 12px 12px}
-.strap .keeper{position:absolute;left:-5%;right:-5%;height:38px;border-radius:7px;background:linear-gradient(#1b1d1e,#0e0f10);box-shadow:0 2px 4px #000c,inset 0 1px 0 #ffffff12}
-.strap.t .keeper{bottom:6px}.strap.b .keeper{top:6px}
-.cw{position:relative}
-.case{position:relative;aspect-ratio:1/1.02;padding:15% 8.5% 13%;
-  background:repeating-linear-gradient(180deg,#0000 0 5px,#00000066 5px 6.5px),linear-gradient(90deg,#141617 0%,#25282a 20%,#1d2021 50%,#25282a 80%,#141617 100%);
-  clip-path:polygon(25% 0,75% 0,100% 19%,100% 80%,91% 100%,9% 100%,0 80%,0 19%);filter:drop-shadow(0 20px 30px #000)}
-.ring{height:100%;background:linear-gradient(160deg,#3d6fd0,#2348a2 60%,#1b3a86);clip-path:polygon(9% 0,91% 0,100% 11%,100% 91%,94% 100%,6% 100%,0 91%,0 11%);padding:2.2%;transform:translateZ(8px)}
-.silver{height:100%;background:#c9cbc6;clip-path:inherit;padding:2px}
-.dial{position:relative;height:100%;background:#0b0c0c;clip-path:polygon(8% 0,92% 0,100% 11%,100% 91%,94% 100%,6% 100%,0 91%,0 11%);padding:5% 4.5% 4%;display:flex;flex-direction:column}
-.dial .row{display:flex;justify-content:space-between;align-items:center;padding:0 4%}
-.brand{font:700 clamp(15px,5vw,21px)/1 var(--sans);letter-spacing:.08em;color:#f4f4ef}
-.model{font:700 clamp(12px,4vw,17px)/1 var(--sans);letter-spacing:.04em;color:#f4f4ef}
-.rl{height:1px;background:#b23a35;margin:5px 0}
-.gold{color:#d4b44a;font:500 clamp(10px,3.2vw,13px)/1 var(--sans);letter-spacing:.02em}
-.sig{display:flex;align-items:center;gap:2px;color:#d4b44a;font:700 11px/1 var(--sans)}
-.sig i{display:block;width:2px;height:9px;background:#d4b44a;border-radius:1px}.sig b{display:block;width:8px;height:8px;border-radius:50%;background:#d4b44a;margin:0 2px}
-.mid{position:relative;flex:1;display:flex;align-items:center;justify-content:center;margin:6px 0}
-.win{position:relative;width:82%;border:2px solid #c9cbc6;border-radius:10px;padding:5px;background:#0a0b0b}
-.win canvas{display:block;width:100%;aspect-ratio:131/71;image-rendering:pixelated;border-radius:4px;background:#d6d8cc;cursor:pointer;touch-action:pan-y}
-#glare{position:absolute;inset:0;border-radius:8px;background:linear-gradient(115deg,#ffffff2a 0%,#fff0 35%,#fff0 70%,#ffffff12 100%);pointer-events:none}
-.lab{position:absolute;font:600 clamp(7px,2.3vw,9px)/1 var(--sans);letter-spacing:.08em;color:#e8e9e3;writing-mode:vertical-rl;transform:rotate(180deg)}
-.lab.l1{left:1%;top:14%}.lab.l2{left:1%;bottom:10%}.lab.r1{right:1%;bottom:10%;transform:none}
-.sq{position:absolute;width:5px;height:5px;background:#e8e9e3}
-.sq.a{left:2%;top:2%}.sq.b{left:2%;bottom:2%}.sq.c{right:2%;bottom:2%}.sq.d{right:2%;top:2%}
-.wr{font:700 clamp(10px,3.3vw,13px)/1 var(--sans);letter-spacing:.06em;color:#4fb36a;text-align:center}
-.chrono{text-align:center;margin-top:1px}
-.push{position:absolute;z-index:0;width:17px;height:15px;border:0;border-radius:3px;background:linear-gradient(180deg,#e9ebe8,#9da19f 45%,#6d7170 60%,#cfd2cf);box-shadow:0 2px 3px #000b;cursor:pointer;transition:transform .08s}
-.push:before{content:"";position:absolute;top:2px;bottom:2px;width:5px;background:#3b3e3f;border-radius:2px}
-.push.l{left:-11px}.push.l:before{right:-1px}.push.r{right:-11px}.push.r:before{left:-1px}
-.push:active{transform:translateX(4px)}.push.r:active{transform:translateX(-4px)}
-#bL{top:38%}#bM{top:61%}#bA{top:63%}
+/* ---------------- the watch: drawn after a real F-84W (photo proportions), the live screen set into it */
+.stage{perspective:1200px;margin:0 0 0;display:flex;justify-content:center}
+.watch{position:relative;width:min(100%,420px);aspect-ratio:1000/1440;transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.8,.2,1.2);filter:drop-shadow(0 30px 34px #000d)}
+.watch svg{position:absolute;inset:0;width:100%;height:100%}
+.watch canvas{position:absolute;left:26.6%;top:40.42%;width:48.8%;height:18.33%;image-rendering:pixelated;border-radius:2.4%/4.5%;cursor:pointer;touch-action:pan-y;background:#d6d8cc}
+#glare{position:absolute;left:26.6%;top:40.42%;width:48.8%;height:18.33%;border-radius:2.4%/4.5%;pointer-events:none;background:linear-gradient(115deg,#ffffff26 0%,#fff0 38%,#fff0 72%,#ffffff10 100%);box-shadow:inset 0 3px 6px #0006}
+.push{position:absolute;border:0;background:transparent;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+#bL{left:0;top:38.5%;width:14%;height:7%}#bM{left:0;top:52.6%;width:14%;height:7%}#bA{right:0;top:52.6%;width:14%;height:7%}
+.pg{transition:transform .08s}.pg.dn{transform:translateX(14px)}.pg.r.dn{transform:translateX(-14px)}
 /* ---------------- face name + rail */
 .now{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px}
 .now b{font:700 19px var(--sans);letter-spacing:.14em}
@@ -77,26 +50,59 @@ footer a{color:#9a9e96}
 <div class="sub"><span>31 faces · try them</span><b>live</b></div>
 
 <div class="stage"><div class="watch" id="watch">
-  <div class="strap t"><i class="keeper"></i></div>
-  <div class="cw">
-    <button class="push l" id="bL" aria-label="LIGHT"></button>
-    <button class="push l" id="bM" aria-label="MODE"></button>
-    <button class="push r" id="bA" aria-label="24HR"></button>
-    <div class="case"><div class="ring"><div class="silver"><div class="dial">
-      <div class="row"><span class="brand">OLLEE</span><span class="model">MIP-31</span></div>
-      <div class="rl"></div>
-      <div class="row"><span class="gold">Memory in pixel</span><span class="sig"><i></i><i></i><i></i><b></b><i></i><i></i><i></i></span></div>
-      <div class="mid">
-        <span class="sq a"></span><span class="sq b"></span><span class="sq c"></span><span class="sq d"></span>
-        <div class="lab l1">LIGHT</div><div class="lab l2">MODE</div><div class="lab r1">12·24H</div>
-        <div class="win"><canvas id="cv" width="131" height="71"></canvas><div id="glare"></div></div>
-      </div>
-      <div class="wr">WATER RESIST</div>
-      <div class="rl"></div>
-      <div class="gold chrono">BLUETOOTH CHRONOGRAPH</div>
-    </div></div></div></div>
-  </div>
-  <div class="strap b"><i class="keeper"></i></div>
+<svg viewBox="330 430 1000 1440" aria-hidden="true">
+ <defs>
+  <linearGradient id="strapG" x1="0" x2="1"><stop offset="0" stop-color="#0a0b0c"/><stop offset=".18" stop-color="#1b1d1f"/><stop offset=".5" stop-color="#232628"/><stop offset=".82" stop-color="#1b1d1f"/><stop offset="1" stop-color="#0a0b0c"/></linearGradient>
+  <pattern id="strapRib" width="40" height="22" patternUnits="userSpaceOnUse"><rect width="40" height="22" fill="none"/><rect y="17" width="40" height="3" fill="#000" opacity=".55"/><rect y="20" width="40" height="1.5" fill="#fff" opacity=".05"/></pattern>
+  <linearGradient id="resin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2e30"/><stop offset=".2" stop-color="#1c1f20"/><stop offset=".8" stop-color="#141617"/><stop offset="1" stop-color="#0b0c0d"/></linearGradient>
+  <linearGradient id="resinSide" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".12" stop-color="#000" stop-opacity="0"/><stop offset=".88" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient>
+  <pattern id="caseRib" width="40" height="13" patternUnits="userSpaceOnUse"><rect y="9" width="40" height="2.2" fill="#000" opacity=".6"/><rect y="11.2" width="40" height="1.2" fill="#fff" opacity=".07"/></pattern>
+  <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a8ae6"/><stop offset=".45" stop-color="#2853b6"/><stop offset="1" stop-color="#173a8a"/></linearGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f3f1"/><stop offset=".35" stop-color="#b9bcba"/><stop offset=".55" stop-color="#6f7372"/><stop offset=".8" stop-color="#c9ccc9"/><stop offset="1" stop-color="#8a8e8c"/></linearGradient>
+  <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient>
+  <clipPath id="caseClip"><path id="caseP" d="M604 772 L1076 772 Q1092 772 1104 784 L1230 918 Q1250 940 1250 970 L1250 1430 Q1250 1450 1236 1466 L1150 1590 Q1138 1606 1118 1606 L562 1606 Q542 1606 530 1590 L444 1466 Q430 1450 430 1430 L430 970 Q430 940 450 918 L576 784 Q588 772 604 772 Z"/></clipPath>
+  <path id="ringP" d="M548 832 L1132 832 Q1150 832 1162 845 L1198 884 Q1210 897 1210 915 L1210 1386 Q1210 1404 1198 1417 L1160 1455 Q1148 1468 1130 1468 L550 1468 Q532 1468 520 1455 L482 1417 Q470 1404 470 1386 L470 915 Q470 897 482 884 L518 845 Q530 832 548 832 Z"/>
+  <clipPath id="ringClip"><use href="#ringP"/></clipPath>
+ </defs>
+ <!-- straps -->
+ <path d="M585 430 L1095 430 L1104 790 L576 790 Z" fill="url(#strapG)"/><path d="M585 430 L1095 430 L1104 790 L576 790 Z" fill="url(#strapRib)"/>
+ <path d="M576 1590 L1104 1590 L1095 1870 L585 1870 Z" fill="url(#strapG)"/><path d="M576 1590 L1104 1590 L1095 1870 L585 1870 Z" fill="url(#strapRib)"/>
+ <rect x="586" y="660" width="508" height="92" rx="18" fill="#151718"/><rect x="586" y="660" width="508" height="92" rx="18" fill="url(#strapG)" opacity=".7"/><rect x="590" y="663" width="500" height="3" rx="1.5" fill="#fff" opacity=".08"/>
+ <rect x="586" y="1628" width="508" height="92" rx="18" fill="#151718"/><rect x="586" y="1628" width="508" height="92" rx="18" fill="url(#strapG)" opacity=".7"/><rect x="590" y="1631" width="500" height="3" rx="1.5" fill="#fff" opacity=".08"/>
+ <!-- pushers -->
+ <g class="pg" id="pgL"><rect x="370" y="1018" width="68" height="40" rx="9" fill="url(#metal)"/><rect x="420" y="1012" width="18" height="52" rx="5" fill="#2a2c2d"/></g>
+ <g class="pg" id="pgM"><rect x="370" y="1222" width="68" height="40" rx="9" fill="url(#metal)"/><rect x="420" y="1216" width="18" height="52" rx="5" fill="#2a2c2d"/></g>
+ <g class="pg r" id="pgA"><rect x="1242" y="1222" width="68" height="40" rx="9" fill="url(#metal)"/><rect x="1242" y="1216" width="18" height="52" rx="5" fill="#2a2c2d"/></g>
+ <!-- case -->
+ <use href="#caseP" fill="url(#resin)"/>
+ <g clip-path="url(#caseClip)"><rect x="420" y="760" width="840" height="860" fill="url(#caseRib)"/><rect x="420" y="760" width="840" height="860" fill="url(#resinSide)"/></g>
+ <use href="#caseP" fill="none" stroke="#3a3e40" stroke-width="3"/>
+ <path d="M604 774 L1076 774 Q1090 774 1102 786 L1226 920" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="3"/>
+ <!-- the blue ring, the silver line, the dial -->
+ <use href="#ringP" fill="#060707" transform="translate(0 6)" opacity=".8"/>
+ <use href="#ringP" fill="url(#blue)"/>
+ <path d="M552 836 L1128 836" stroke="#a9c4ff" stroke-opacity=".5" stroke-width="3"/>
+ <g transform="translate(840 1150) scale(.955 .94) translate(-840 -1150)"><use href="#ringP" fill="#d9dbd6"/></g>
+ <g transform="translate(840 1150) scale(.948 .932) translate(-840 -1150)"><use href="#ringP" fill="#0a0b0b"/></g>
+ <g font-family="'Helvetica Neue',Arial,sans-serif">
+  <text x="560" y="910" font-size="48" font-weight="800" fill="#f3f3ee" letter-spacing="2">OLLEE</text>
+  <text x="1120" y="910" font-size="40" font-weight="800" fill="#f3f3ee" text-anchor="end" font-style="italic">MIP-31</text>
+  <rect x="540" y="932" width="600" height="3" fill="#b8423a"/>
+  <text x="575" y="980" font-size="31" fill="#d8b64c">Memory in pixel</text>
+  <g fill="#d8b64c"><rect x="1018" y="956" width="4" height="22"/><rect x="1027" y="956" width="4" height="22"/><rect x="1036" y="956" width="4" height="22"/><circle cx="1056" cy="967" r="9"/><rect x="1072" y="956" width="4" height="22"/><rect x="1081" y="956" width="4" height="22"/><rect x="1090" y="956" width="4" height="22"/></g>
+  <rect x="553" y="1006" width="11" height="11" fill="#e8e9e3"/><rect x="1116" y="1006" width="11" height="11" fill="#e8e9e3"/><rect x="553" y="1284" width="11" height="11" fill="#e8e9e3"/><rect x="1116" y="1284" width="11" height="11" fill="#e8e9e3"/>
+  <text transform="translate(566 1100) rotate(-90)" font-size="21" fill="#e8e9e3" text-anchor="middle" letter-spacing="2">LIGHT</text>
+  <text transform="translate(566 1220) rotate(-90)" font-size="21" fill="#e8e9e3" text-anchor="middle" letter-spacing="2">MODE</text>
+  <text transform="translate(1114 1220) rotate(90)" font-size="21" fill="#e8e9e3" text-anchor="middle" letter-spacing="1">12·24H</text>
+  <rect x="584" y="1000" width="512" height="288" rx="28" fill="#060707" stroke="#d9dbd6" stroke-width="5"/>
+  <text x="840" y="1340" font-size="33" font-weight="800" fill="#4fb56b" text-anchor="middle" letter-spacing="1.5">WATER RESIST</text>
+  <rect x="540" y="1360" width="600" height="3" fill="#b8423a"/>
+  <text x="840" y="1405" font-size="31" fill="#d8b64c" text-anchor="middle" letter-spacing="1.2">BLUETOOTH  CHRONOGRAPH</text>
+ </g>
+ <use href="#ringP" fill="url(#sheen)"/>
+</svg>
+<canvas id="cv" width="131" height="71"></canvas><div id="glare"></div>
+<button class="push" id="bL" aria-label="LIGHT"></button><button class="push" id="bM" aria-label="MODE"></button><button class="push" id="bA" aria-label="24HR"></button>
 </div></div>
 
 <div class="now"><b id="nm">…</b><span id="pos"></span></div>
@@ -229,6 +235,7 @@ function buildRail() {
   $('cv').addEventListener('pointerdown', ev => { x0 = ev.clientX; });
   $('cv').addEventListener('pointerup', ev => { if (x0 !== null && Math.abs(ev.clientX - x0) > 30) { if (ev.clientX < x0) e.w_button(1); else { const id = (e.w_face() + NAMES.length - 1) % NAMES.length; e.w_setFace(id); } frame(); } x0 = null; });
 })().catch(err => { $('nm').textContent = 'Could not load: ' + err; });
+[['bL', 'pgL'], ['bM', 'pgM'], ['bA', 'pgA']].forEach(([b, g]) => { const el = document.getElementById(g); $(b).addEventListener('pointerdown', () => el.classList.add('dn')); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $(b).addEventListener(ev, () => el.classList.remove('dn'))); });
 resize();
 </script>
 </body></html>
